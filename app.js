@@ -19,7 +19,7 @@ const configReady =
   !window.MOTOMAX_SUPABASE_ANON_KEY.includes('BURAYA');
 
 const client = configReady && window.supabase
-  ? window.supabase.createClient(window.MOTOMAX_SUPABASE_URL, window.MOTOMAX_SUPABASE_ANON_KEY)
+  ? window.supabase.createClient(window.MOTOMAX_SUPABASE_URL, window.MOTOMAX_SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
   : null;
 
 tabs.forEach(tab=>tab.addEventListener('click',()=>{
