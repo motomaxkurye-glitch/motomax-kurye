@@ -13,7 +13,7 @@ create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
   phone text not null unique,
-  role public.account_role not null check (role <> 'admin'),
+  role public.account_role not null,
   status public.account_status not null default 'pending',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
