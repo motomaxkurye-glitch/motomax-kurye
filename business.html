@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101c3a"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="business.css"><title>MotoMAX · İşletme Paneli</title></head>
+<body><main class="business-shell">
+<header class="business-header"><a class="admin-brand" href="index.html"><span class="brand-mark">M</span><span><b>Moto<span>MAX</span></b><small>İŞLETME PANELİ</small></span></a><a class="exit-link" href="index.html">Çıkış</a></header>
+<section class="business-hero"><p class="eyebrow">MOTOMAX İŞ ORTAĞI</p><h1>Siparişinizi<br><span>kolayca oluşturun.</span></h1><p>Kurye talebinizi iletin, teslimat sürecini takip edin.</p></section>
+<section class="business-card"><div class="section-title"><div><p class="eyebrow">YENİ TESLİMAT</p><h2>Sipariş bilgileri</h2></div><span class="form-step">01 / 01</span></div>
+<form id="order-form">
+<label>Alınacak adres</label><input id="pickup" placeholder="İşletmenizin açık adresi" required>
+<label>Teslimat adresi</label><input id="dropoff" placeholder="Müşterinin açık adresi" required>
+<div class="two-fields"><div><label>Müşteri adı</label><input id="customer" placeholder="Ad soyad" required></div><div><label>Müşteri telefonu</label><input id="phone" type="tel" placeholder="05xx xxx xx xx" required></div></div>
+<label>Sipariş / paket açıklaması</label><textarea id="description" rows="3" placeholder="Örn. 1 yemek paketi, 2 poşet market ürünü"></textarea>
+<div class="two-fields"><div><label>Tahsilat türü</label><select id="payment"><option>İşletme ödemeli</option><option>Müşteri ödemeli</option><option>Kapıda tahsilat</option></select></div><div><label>Kurye ücreti (TL)</label><input id="fee" type="number" min="0" step="1" placeholder="Ücret bilgisi"></div></div>
+<button class="primary" type="submit">Kurye talebi oluştur <span>→</span></button><p class="hint">Bu ekran şu an önizlemedir. Siparişiniz henüz sisteme gönderilmez.</p>
+</form></section>
+<section class="business-card"><div class="section-title"><div><p class="eyebrow">SİPARİŞ GEÇMİŞİ</p><h2>Son siparişler</h2></div><span class="form-step">Örnek</span></div><div class="history-row"><div><b>#MX-1001</b><small>Merkez · 14:20</small></div><span class="status preparing">Hazırlanıyor</span></div><div class="history-row"><div><b>#MX-1002</b><small>Batman · 13:45</small></div><span class="status onway">Kurye yolda</span></div><div class="history-row"><div><b>#MX-0998</b><small>Merkez · Dün</small></div><span class="status delivered">Teslim edildi</span></div></section>
+<footer>© 2026 MotoMAX Kurye · İşletme paneli önizlemesi</footer></main><div id="toast" role="status" aria-live="polite"></div><script src="business.js"></script></body></html>
