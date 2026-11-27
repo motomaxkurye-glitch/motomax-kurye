@@ -1,9 +1,12 @@
-const form=document.getElementById('order-form');
 const toast=document.getElementById('toast');
-form.addEventListener('submit',event=>{
- event.preventDefault();
- toast.textContent='Sipariş formu hazır. Gerçek sipariş kaydı için sunucu bağlantısı kurulması gerekiyor.';
- toast.classList.add('show');
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>toast.classList.remove('show'),3500);
-});
+const client=window.supabase?.createClient(window.MOTOMAX_SUPABASE_URL,window.MOTOMAX_SUPABASE_ANON_KEY);
+function notify(m){toast.textContent=m;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),3500)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function statusText(s){return ({new:'Kurye bekleniyor',assigned:'Kurye atandı',picked_up:'Kurye teslim aldı',delivered:'Teslim edildi',cancelled:'İptal'})[s]||s}
+let businessId=null;
+async function init(){if(!client){location.href='index.html';return}const {data:{session}}=await client.auth.getSession();if(!session){location.href='index.html';return}const {data:p,error}=await client.from('profiles').select('full_name,role,status').eq('id',session.user.id).single();if(error||p.role!=='business'||p.status!=='approved'){await client.auth.signOut();location.href='index.html';return}document.getElementById('business-title').textContent=(p.full_name||'').split(' ')[0]+', siparişinizi oluşturun.';const {data:b,error:be}=await client.from('businesses').select('id,business_name,address').eq('profile_id',session.user.id).single();if(be)throw be;businessId=b.id;document.getElementById('pickup').value=b.address||'';document.getElementById('pickup').placeholder=b.business_name+' adresi';await loadOrders()}
+async function loadOrders(){const {data,error}=await client.from('orders').select('id,order_number,customer_name,delivery_address,status,created_at').eq('business_id',businessId).order('created_at',{ascending:false}).limit(50);if(error)throw error;document.getElementById('order-history').innerHTML=data.length?data.map(o=>'<div class="history-row"><div><b>#MX-'+o.order_number+' · '+esc(o.customer_name)+'</b><small>'+esc(o.delivery_address)+' · '+new Date(o.created_at).toLocaleString('tr-TR')+'</small></div><span class="status">'+statusText(o.status)+'</span></div>').join(''):'<p>Henüz siparişiniz bulunmuyor.</p>'}
+document.getElementById('order-form').addEventListener('submit',async e=>{e.preventDefault();if(!businessId)return;const phone=document.getElementById('phone').value.replace(/[\s-]/g,'');if(!/^05\d{9}$/.test(phone)){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin.');return}const fee=document.getElementById('fee').value;const order={business_id:businessId,customer_name:document.getElementById('customer').value.trim(),customer_phone:phone,pickup_address:document.getElementById('pickup').value.trim(),delivery_address:document.getElementById('dropoff').value.trim(),package_description:document.getElementById('description').value.trim()||null,payment_type:document.getElementById('payment').value,courier_fee:fee?Number(fee):null};const btn=e.submitter;btn.disabled=true;const {error}=await client.from('orders').insert(order);btn.disabled=false;if(error){notify('Sipariş kaydedilemedi: '+error.message);return}notify('Siparişiniz sisteme kaydedildi.');e.target.reset();await loadOrders()});
+document.getElementById('refresh').addEventListener('click',()=>loadOrders().catch(e=>notify(e.message)));
+document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
+init().catch(e=>notify('Panel açılamadı: '+e.message));
