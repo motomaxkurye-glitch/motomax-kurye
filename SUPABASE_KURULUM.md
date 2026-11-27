@@ -24,5 +24,19 @@ Bu depo şu anda mobil uyumlu web arayüzü taslaklarını içeriyor. Gerçek ka
 - Supabase service_role anahtarını hiçbir zaman tarayıcıya, mobil uygulamaya veya GitHub'a koymayın.
 - Gerçek uygulama bağlantısı eklenmeden önce admin onay/atama için Edge Function'lar ve ek RLS kontrolleri tamamlanmalıdır.
 
+
+## 4. İlk yönetici hesabını güvenli oluşturma
+1. Önce uygulamanın kayıt akışı hazır olduğunda kendi telefon numaranızla normal bir hesap başvurusu oluşturun.
+2. Supabase Dashboard > SQL Editor bölümünde aşağıdaki sorguyu kendi kayıtlı telefon numaranızla düzenleyip çalıştırın. Telefonu başında ülke kodu olacak şekilde, profiles tablosundaki kayıtla aynı biçimde yazın.
+
+```sql
+update public.profiles
+set role = 'admin', status = 'approved', updated_at = now()
+where phone = '+90XXXXXXXXXX';
+```
+
+3. Sorgu sonucunda bir satırın güncellendiğini doğrulayın. Yönetici hesabını herkese açık kayıt ekranından seçilebilir yapmayın.
+4. Bu işlemi yalnızca Supabase proje sahibi/yetkili yönetici yapmalıdır.
+
 ## Önemli
 Bu ilk şema altyapı başlangıcıdır; henüz uygulamanın ekranlarına bağlanmamıştır. SQL'i çalıştırdıktan sonra proje URL'si ve anon/publishable key ile istemci bağlantısı yapılabilir. Bu anahtarlar da yalnızca RLS politikaları doğrulandıktan sonra kullanılmalıdır. Service role anahtarını paylaşmayın.
