@@ -28,3 +28,19 @@ begin
 end; $$;
 revoke all on function public.admin_set_order_finance(uuid,numeric,numeric) from public;
 grant execute on function public.admin_set_order_finance(uuid,numeric,numeric) to authenticated;
+
+create table if not exists public.business_expenses(id uuid primary key default gen_random_uuid(),category text not null,description text not null,amount numeric(10,2) not null check(amount>0),expense_date timestamptz not null default now(),created_by uuid not null references public.profiles(id));
+alter table public.business_expenses enable row level security;
+drop policy if exists "admin_read_business_expenses" on public.business_expenses;
+create policy "admin_read_business_expenses" on public.business_expenses for select to authenticated using(public.current_role()='admin');
+revoke all on public.business_expenses from anon,authenticated;
+grant select on public.business_expenses to authenticated;
+create or replace function public.admin_add_expense(p_category text,p_description text,p_amount numeric)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+ if public.current_role()<>'admin' then raise exception 'Yönetici yetkisi gerekir'; end if;
+ if coalesce(trim(p_category),'')='' or coalesce(trim(p_description),'')='' or p_amount is null or p_amount<=0 then raise exception 'Gider bilgilerini kontrol edin'; end if;
+ insert into public.business_expenses(category,description,amount,created_by) values(trim(p_category),trim(p_description),p_amount,auth.uid());
+end; $$;
+revoke all on function public.admin_add_expense(text,text,numeric) from public;
+grant execute on function public.admin_add_expense(text,text,numeric) to authenticated;
