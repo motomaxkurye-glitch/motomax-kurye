@@ -6,7 +6,8 @@ create table if not exists public.dispatch_settings(id integer primary key defau
 insert into public.dispatch_settings(id,mode) values(1,'manual') on conflict(id) do nothing;
 alter table public.dispatch_settings enable row level security;
 drop policy if exists "admin_read_dispatch_settings" on public.dispatch_settings;
-create policy "admin_read_dispatch_settings" on public.dispatch_settings for select to authenticated using(public.current_role()='admin');
+drop policy if exists "approved_users_read_dispatch_settings" on public.dispatch_settings;
+create policy "approved_users_read_dispatch_settings" on public.dispatch_settings for select to authenticated using(public.current_role() in ('admin','business','courier'));
 revoke all on public.dispatch_settings from anon,authenticated;
 grant select on public.dispatch_settings to authenticated;
 
