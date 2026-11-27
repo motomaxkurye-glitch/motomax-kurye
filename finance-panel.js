@@ -1,3 +1,4 @@
+(()=>{
 const toast=document.getElementById('toast');
 const client=window.supabase?.createClient(window.MOTOMAX_SUPABASE_URL,window.MOTOMAX_SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 function notify(m){toast.textContent=m;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),3500)}
@@ -32,3 +33,5 @@ document.getElementById('refresh-collections').addEventListener('click',()=>Prom
 
 window.openFinancePanel=async function(){const panel=document.getElementById('finance-overlay');panel.hidden=false;document.body.classList.add('finance-open');try{await Promise.all([loadCollections(),loadAccounting()])}catch(e){notify('Muhasebe yüklenemedi: '+e.message)}};
 document.getElementById('close-finance').addEventListener('click',()=>{document.getElementById('finance-overlay').hidden=true;document.body.classList.remove('finance-open')});
+
+})();
