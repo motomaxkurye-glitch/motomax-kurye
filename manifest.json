@@ -1,0 +1,10 @@
+{
+  "name": "MotoMAX Kurye",
+  "short_name": "MotoMAX",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5fa",
+  "theme_color": "#101c3a",
+  "description": "MotoMAX işletme ve kurye yönetim uygulaması"
+}
