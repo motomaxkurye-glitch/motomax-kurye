@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101c3a"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="collections.css"><title>MotoMAX · Kurye Tahsilatları</title></head>
+<body><main class="admin-shell">
+<header class="admin-header"><a class="admin-brand" href="admin.html"><span class="brand-mark">M</span><span><b>Moto<span>MAX</span></b><small>KURYE TAHSİLATLARI</small></span></a><div class="admin-user"><a class="collection-back" href="admin.html">Yönetim paneline dön</a><button id="logout" class="reject" type="button">Çıkış</button></div></header>
+<section class="admin-welcome"><div><p class="eyebrow">BATMAN MERKEZ · TAHSİLAT RAPORU</p><h1>Kurye tahsilatları</h1><p>Kuryelerin teslim ettiği siparişlerde işletme bazında nakit ve kredi kartı tutarlarını takip edin.</p></div></section>
+<section class="collection-summary"><article><span>Toplam nakit</span><b id="total-cash">₺0,00</b></article><article><span>Toplam kredi kartı</span><b id="total-card">₺0,00</b></article><article><span>Genel toplam</span><b id="total-all">₺0,00</b></article></section>
+<section class="admin-card"><div class="section-title"><div><p class="eyebrow">ÖZET</p><h2>Kurye ve işletme bazında</h2></div><button id="refresh-collections" class="approve" type="button">Yenile</button></div><div id="collection-groups">Tahsilatlar yükleniyor…</div></section>
+<section class="admin-card"><div class="section-title"><div><p class="eyebrow">SİPARİŞ DETAYI</p><h2>Teslim edilen siparişler</h2></div></div><div id="collection-details">Yükleniyor…</div></section>
+<footer>© 2026 MotoMAX Kurye · Kurye tahsilatları</footer></main><div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="collections.js"></script></body></html>
