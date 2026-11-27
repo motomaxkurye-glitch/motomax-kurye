@@ -47,6 +47,8 @@ grant execute on function public.courier_list_pool_orders() to authenticated;
 create or replace function public.courier_claim_pool_order(p_order_id uuid) returns void language plpgsql security definer set search_path='' as $$
 begin
  if public.current_role()<>'courier' then raise exception 'Onaylı kurye hesabı gerekir'; end if;
+ if not exists(select 1 from public.dispatch_settings where id=1 and mode='pool') then raise exception 'Sipariş havuzu şu anda kapalı'; end if;
+ if not exists(select 1 from public.courier_presence where courier_id=auth.uid() and is_online=true and updated_at>now()-interval '2 minutes') then raise exception 'Sipariş almak için önce Müsaitim durumuna geçin'; end if;
  if exists(select 1 from public.orders where courier_id=auth.uid() and status in ('assigned','picked_up')) then raise exception 'Önce aktif teslimatınızı tamamlayın'; end if;
  perform 1 from public.orders where id=p_order_id and status='new' for update;
  if not found then raise exception 'Sipariş artık havuzda değil; listeyi yenileyin'; end if;
