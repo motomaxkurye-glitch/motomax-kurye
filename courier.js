@@ -1,23 +1,10 @@
 const toast=document.getElementById('toast');
-const list=document.querySelector('.courier-card');
-function notice(message){toast.textContent=message;toast.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>toast.classList.remove('show'),3000)}
-list.addEventListener('click',event=>{
- const button=event.target.closest('button[data-action]');
- if(!button)return;
- const task=button.closest('.task');
- const action=button.dataset.action;
- if(action==='pickup'){
-  button.dataset.action='deliver';
-  button.textContent='Teslim edildi';
-  button.classList.add('secondary');
-  task.querySelector('.status').textContent='Kurye teslim aldı';
-  task.querySelector('.status').className='status onway';
-  notice('Sipariş alındı olarak işaretlendi (önizleme).');
- }else{
-  task.remove();
-  const count=document.querySelectorAll('.task').length;
-  document.getElementById('active-count').textContent=count;
-  if(count===0)document.getElementById('empty-tasks').classList.remove('hidden');
-  notice('Teslimat tamamlandı (önizleme).');
- }
-});
+const client=window.supabase?.createClient(window.MOTOMAX_SUPABASE_URL,window.MOTOMAX_SUPABASE_ANON_KEY);
+function notify(m){toast.textContent=m;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),3500)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function init(){if(!client){location.href='index.html';return}const {data:{session}}=await client.auth.getSession();if(!session){location.href='index.html';return}const {data:p,error}=await client.from('profiles').select('full_name,role,status').eq('id',session.user.id).single();if(error||p.role!=='courier'||p.status!=='approved'){await client.auth.signOut();location.href='index.html';return}document.getElementById('courier-name').textContent=(p.full_name||'').split(' ')[0]+'!';await loadOrders()}
+async function loadOrders(){const {data,error}=await client.from('orders').select('id,order_number,customer_name,customer_phone,pickup_address,delivery_address,package_description,courier_fee,status,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;const active=data.filter(o=>['assigned','picked_up'].includes(o.status));document.getElementById('assigned-count').textContent=data.filter(o=>o.status==='assigned').length;document.getElementById('picked-count').textContent=data.filter(o=>o.status==='picked_up').length;document.getElementById('delivered-count').textContent=data.filter(o=>o.status==='delivered').length;document.getElementById('task-list').innerHTML=active.length?active.map(o=>'<article class="task" data-id="'+o.id+'"><div class="task-top"><b>#MX-'+o.order_number+'</b><span class="status '+(o.status==='picked_up'?'onway':'preparing')+'">'+(o.status==='picked_up'?'Teslimata çıktı':'Yeni atandı')+'</span></div><div class="route"><div class="route-point pickup-point"></div><div><small>ALINACAK YER</small><b>'+esc(o.pickup_address)+'</b></div></div><div class="route"><div class="route-point drop-point"></div><div><small>TESLİMAT ADRESİ</small><b>'+esc(o.delivery_address)+'</b><p>'+esc(o.customer_name)+' · '+esc(o.customer_phone)+'</p></div></div><div class="task-bottom"><span>Kurye ücreti: <b>'+(o.courier_fee==null?'Belirtilmedi':Number(o.courier_fee).toLocaleString('tr-TR')+' TL')+'</b></span><button class="task-action '+(o.status==='picked_up'?'secondary':'')+'" data-next="'+(o.status==='assigned'?'picked_up':'delivered')+'">'+(o.status==='assigned'?'Siparişi aldım':'Teslim edildi')+'</button></div></article>').join(''):'<div class="empty-tasks">Şu anda sana atanmış aktif sipariş yok.</div>'}
+document.getElementById('task-list').addEventListener('click',async e=>{const b=e.target.closest('[data-next]');if(!b)return;b.disabled=true;const card=b.closest('.task');const {error}=await client.rpc('courier_update_order_status',{p_order_id:card.dataset.id,p_new_status:b.dataset.next});if(error){notify(error.message);b.disabled=false;return}notify(b.dataset.next==='picked_up'?'Sipariş alındı olarak kaydedildi.':'Teslimat tamamlandı olarak kaydedildi.');await loadOrders()});
+document.getElementById('refresh').addEventListener('click',()=>loadOrders().catch(e=>notify(e.message)));
+document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
+init().catch(e=>notify('Panel açılamadı: '+e.message));
