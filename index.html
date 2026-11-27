@@ -14,9 +14,8 @@
     <header class="topbar">
       <div class="brand-mark">M</div>
       <div><strong>Moto<span>MAX</span></strong><small>KURYE YÖNETİM</small></div>
-      <div class="top-status"><i></i> Sistem hazır</div>
+      <div class="top-status"><i></i> Batman Merkez</div>
     </header>
-
     <section class="hero">
       <p class="eyebrow">BATMAN MERKEZ</p>
       <h1>İşleriniz artık<br><span>kontrolünüzde.</span></h1>
@@ -27,38 +26,46 @@
         <div><b>Hızlı</b><small>Kurye yönetimi</small></div>
       </div>
     </section>
-
     <section class="panel" id="auth-panel">
       <div class="panel-heading">
         <div><p class="eyebrow">HOŞ GELDİNİZ</p><h2>Hesabınıza giriş yapın</h2></div>
         <span class="lock">⌑</span>
       </div>
       <div class="tabs">
-        <button class="tab active" data-mode="login">Giriş yap</button>
-        <button class="tab" data-mode="register">Başvuru oluştur</button>
+        <button type="button" class="tab active" data-mode="login">Giriş yap</button>
+        <button type="button" class="tab" data-mode="register">Başvuru oluştur</button>
       </div>
       <form id="login-form">
-        <label>Telefon numarası</label>
-        <input id="login-phone" type="tel" placeholder="05xx xxx xx xx" autocomplete="tel" required>
+        <label>E-posta adresi</label>
+        <input id="login-email" type="email" placeholder="ornek@email.com" autocomplete="email" required>
         <label>Şifre</label>
-        <input id="login-password" type="password" placeholder="Şifreniz" required>
+        <input id="login-password" type="password" placeholder="Şifreniz" autocomplete="current-password" required>
         <button class="primary" type="submit">Giriş yap <span>→</span></button>
-        <p class="hint">Yalnızca yönetici tarafından onaylanan hesaplar giriş yapabilir.</p>
+        <p class="hint">Yalnızca yönetici tarafından onaylanan işletme ve kurye hesapları uygulamaya erişebilir.</p>
       </form>
       <form id="register-form" class="hidden">
         <label>Hesap türü</label>
-        <select id="account-type"><option value="İşletme">İşletme</option><option value="Kurye">Kurye</option></select>
-        <label>Ad soyad</label><input id="full-name" placeholder="Adınız ve soyadınız" required>
-        <label>Telefon numarası</label><input id="reg-phone" type="tel" placeholder="05xx xxx xx xx" required>
-        <div id="business-fields"><label>İşletme adı</label><input id="business-name" placeholder="İşletmenizin adı"><label>İşletme adresi</label><input id="business-address" placeholder="Açık adres"></div>
-        <label>Şifre oluşturun</label><input id="reg-password" type="password" minlength="6" placeholder="En az 6 karakter" required>
+        <select id="account-type">
+          <option value="business">İşletme</option>
+          <option value="courier">Kurye</option>
+        </select>
+        <label>Ad soyad</label><input id="full-name" autocomplete="name" placeholder="Adınız ve soyadınız" required>
+        <label>E-posta adresi</label><input id="reg-email" type="email" autocomplete="email" placeholder="ornek@email.com" required>
+        <label>Telefon numarası</label><input id="reg-phone" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required>
+        <div id="business-fields">
+          <label>İşletme adı</label><input id="business-name" placeholder="İşletmenizin adı">
+          <label>İşletme adresi</label><input id="business-address" placeholder="Açık adres">
+        </div>
+        <label>Şifre oluşturun</label><input id="reg-password" type="password" minlength="8" autocomplete="new-password" placeholder="En az 8 karakter" required>
         <button class="primary" type="submit">Onay başvurusu gönder <span>→</span></button>
-        <p class="hint">Başvurunuz yönetici onayına gönderilir. Onaylanmadan giriş yapamazsınız.</p>
+        <p class="hint">Başvurunuz yönetici onayına gönderilir. SMS doğrulaması kullanılmaz. E-posta doğrulaması açıksa gelen kutunuzu kontrol edin.</p>
       </form>
     </section>
     <footer>© 2026 MotoMAX Kurye · Güvenli teslimat, güçlü ekip.</footer>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
