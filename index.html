@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c3a">
+  <meta name="description" content="MotoMAX Kurye işletme ve kurye yönetim uygulaması">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <title>MotoMAX Kurye</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">M</div>
+      <div><strong>Moto<span>MAX</span></strong><small>KURYE YÖNETİM</small></div>
+      <div class="top-status"><i></i> Sistem hazır</div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">BATMAN MERKEZ</p>
+      <h1>İşleriniz artık<br><span>kontrolünüzde.</span></h1>
+      <p class="hero-copy">MotoMAX operasyonlarını tek yerden yönetin.</p>
+      <div class="hero-stats">
+        <div><b>3</b><small>Kullanıcı rolü</small></div>
+        <div><b>7/24</b><small>Sipariş takibi</small></div>
+        <div><b>Hızlı</b><small>Kurye yönetimi</small></div>
+      </div>
+    </section>
+
+    <section class="panel" id="auth-panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">HOŞ GELDİNİZ</p><h2>Hesabınıza giriş yapın</h2></div>
+        <span class="lock">⌑</span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-mode="login">Giriş yap</button>
+        <button class="tab" data-mode="register">Başvuru oluştur</button>
+      </div>
+      <form id="login-form">
+        <label>Telefon numarası</label>
+        <input id="login-phone" type="tel" placeholder="05xx xxx xx xx" autocomplete="tel" required>
+        <label>Şifre</label>
+        <input id="login-password" type="password" placeholder="Şifreniz" required>
+        <button class="primary" type="submit">Giriş yap <span>→</span></button>
+        <p class="hint">Yalnızca yönetici tarafından onaylanan hesaplar giriş yapabilir.</p>
+      </form>
+      <form id="register-form" class="hidden">
+        <label>Hesap türü</label>
+        <select id="account-type"><option value="İşletme">İşletme</option><option value="Kurye">Kurye</option></select>
+        <label>Ad soyad</label><input id="full-name" placeholder="Adınız ve soyadınız" required>
+        <label>Telefon numarası</label><input id="reg-phone" type="tel" placeholder="05xx xxx xx xx" required>
+        <div id="business-fields"><label>İşletme adı</label><input id="business-name" placeholder="İşletmenizin adı"><label>İşletme adresi</label><input id="business-address" placeholder="Açık adres"></div>
+        <label>Şifre oluşturun</label><input id="reg-password" type="password" minlength="6" placeholder="En az 6 karakter" required>
+        <button class="primary" type="submit">Onay başvurusu gönder <span>→</span></button>
+        <p class="hint">Başvurunuz yönetici onayına gönderilir. Onaylanmadan giriş yapamazsınız.</p>
+      </form>
+    </section>
+    <footer>© 2026 MotoMAX Kurye · Güvenli teslimat, güçlü ekip.</footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
