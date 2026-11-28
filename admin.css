@@ -26,3 +26,6 @@
 .finance-overlay .collection-table th{color:#667085;background:#f7f9fc}
 .finance-overlay .collection-table td{color:#25324b}
 @media(max-width:700px){.finance-overlay .finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-overlay .collection-summary{grid-template-columns:1fr}.finance-overlay .collection-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-overlay{padding:10px}}
+
+/* Mola talepleri */
+#break-request-list{margin-top:8px}
