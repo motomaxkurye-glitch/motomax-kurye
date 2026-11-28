@@ -10,6 +10,8 @@ function normalizePhone(value){
 const tabs = document.querySelectorAll('.tab');
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
+const otpForm = document.getElementById('otp-form');
+let pendingPhone = null;
 const typeSelect = document.getElementById('account-type');
 const businessFields = document.getElementById('business-fields');
 const toast = document.getElementById('toast');
@@ -90,6 +92,7 @@ registerForm.addEventListener('submit',async event=>{
     phone,password,options:{data:metadata}
   });
   if(error){notify('Başvuru oluşturulamadı: '+error.message);return;}
+  pendingPhone = phone;
   registerForm.reset();
   typeSelect.value='business';
   businessFields.classList.remove('hidden');
@@ -98,10 +101,35 @@ registerForm.addEventListener('submit',async event=>{
   tabs.forEach(item=>item.classList.toggle('active',item.dataset.mode==='login'));
   loginForm.classList.remove('hidden');
   registerForm.classList.add('hidden');
-  notify(data.session
-    ? 'Başvurunuz alındı. Yönetici onayından sonra giriş yapabilirsiniz.'
-    : 'Başvurunuz oluşturuldu. SMS doğrulamasını tamamlayın; ardından yönetici onayını bekleyin.');
+  if(data.session){
+    pendingPhone=null;
+    notify('Başvurunuz alındı. Yönetici onayından sonra giriş yapabilirsiniz.');
+  }else{
+    loginForm.classList.add('hidden');
+    otpForm.classList.remove('hidden');
+    notify('SMS doğrulama kodu gönderildi.');
+  }
 });
 
 document.getElementById('business-name').required = true;
 document.getElementById('business-address').required = true;
+
+
+otpForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!client||!pendingPhone){notify('Doğrulama oturumu bulunamadı. Yeniden başvuru oluşturun.');return;}
+  const token=document.getElementById('otp-code').value.trim();
+  if(!/^\\d{6}$/.test(token)){notify('6 haneli SMS kodunu girin.');return;}
+  const {data,error}=await client.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
+  if(error){notify('Telefon doğrulanamadı: '+error.message);return;}
+  otpForm.classList.add('hidden');
+  loginForm.classList.remove('hidden');
+  pendingPhone=null;
+  otpForm.reset();
+  if(data.user){
+    const {data:profileData,error:profileError}=await client.from('profiles').select('status').eq('id',data.user.id).single();
+    if(profileError){notify('Telefon doğrulandı ancak başvuru durumu okunamadı.');return;}
+    await client.auth.signOut();
+    notify(profileData.status==='approved'?'Telefon doğrulandı. Artık telefon ve şifrenizle giriş yapabilirsiniz.':'Telefon doğrulandı. Yönetici onayından sonra telefon ve şifrenizle giriş yapabilirsiniz.');
+  }
+});
