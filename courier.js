@@ -45,10 +45,10 @@ async function init(){if(!client){location.href='index.html';return}const {data:
 // Yan menü aç/kapat
 const courierDrawer=document.getElementById('courier-side-drawer');
 const courierBackdrop=document.getElementById('courier-drawer-backdrop');
-function openCourierDrawer(){courierDrawer.classList.add('open');courierDrawer.setAttribute('aria-hidden','false');courierBackdrop.hidden=false;document.getElementById('courier-menu-open').setAttribute('aria-expanded','true');document.getElementById('courier-menu-open-top').setAttribute('aria-expanded','true');}
-function closeCourierDrawer(){courierDrawer.classList.remove('open');courierDrawer.setAttribute('aria-hidden','true');courierBackdrop.hidden=true;document.getElementById('courier-menu-open').setAttribute('aria-expanded','false');document.getElementById('courier-menu-open-top').setAttribute('aria-expanded','false');}
+function openCourierDrawer(){courierDrawer.classList.add('open');courierDrawer.setAttribute('aria-hidden','false');courierBackdrop.hidden=false;document.getElementById('courier-menu-open').setAttribute('aria-expanded','true');}
+function closeCourierDrawer(){courierDrawer.classList.remove('open');courierDrawer.setAttribute('aria-hidden','true');courierBackdrop.hidden=true;document.getElementById('courier-menu-open').setAttribute('aria-expanded','false');}
 document.getElementById('courier-menu-open').addEventListener('click',openCourierDrawer);
-document.getElementById('courier-menu-open-top').addEventListener('click',openCourierDrawer);
+
 document.getElementById('courier-menu-close').addEventListener('click',closeCourierDrawer);
 courierBackdrop.addEventListener('click',closeCourierDrawer);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCourierDrawer();});
