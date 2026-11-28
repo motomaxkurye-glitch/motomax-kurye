@@ -66,3 +66,19 @@
 .history-order p{font-size:11px;color:#52617a;margin:9px 0 4px}
 .history-order small,.history-order time{display:block;font-size:10px;color:#8993a7;line-height:1.5}
 .history-order time{margin-top:7px}
+
+/* Mola talebi paneli */
+.courier-break-box{background:#fff;border:1px solid #e5eaf2;border-radius:16px;margin:12px 0 14px;box-shadow:0 6px 18px #20345b08;overflow:hidden}
+.courier-break-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 19px}
+.courier-break-box summary::-webkit-details-marker{display:none}
+.courier-break-box summary span b,.courier-break-box summary span small{display:block}
+.courier-break-box summary span b{font-size:14px;color:#182747}
+.courier-break-box summary span small{font-size:11px;color:#7e899e;margin-top:4px}
+.courier-break-box summary strong{font-size:23px;color:#df3549;transition:transform .2s}
+.courier-break-box[open] summary{border-bottom:1px solid #edf0f5}
+.courier-break-box[open] summary strong{transform:rotate(45deg)}
+.break-content{padding:14px 17px 16px}.break-state{font-size:12px;color:#52617a;margin:0 0 12px;font-weight:700}
+.break-active{background:#e8f8f0;color:#138654;padding:10px;border-radius:10px}.break-pending{background:#fff5df;color:#986500;padding:10px;border-radius:10px}
+.break-request-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.break-request-row label{font-size:11px;font-weight:800;color:#52617a}
+.break-request-row select{border:1px solid #dce3ee;border-radius:9px;padding:10px;font-size:12px;background:#fff;color:#253653}
+.break-request-row button:disabled{opacity:.55;cursor:not-allowed}.break-note{font-size:10px;color:#8993a7;margin:10px 0 0}
