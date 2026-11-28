@@ -82,3 +82,27 @@
 .break-request-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.break-request-row label{font-size:11px;font-weight:800;color:#52617a}
 .break-request-row select{border:1px solid #dce3ee;border-radius:9px;padding:10px;font-size:12px;background:#fff;color:#253653}
 .break-request-row button:disabled{opacity:.55;cursor:not-allowed}.break-note{font-size:10px;color:#8993a7;margin:10px 0 0}
+
+/* Kurye raporları ve üç alt katman */
+.courier-reports-box{background:#fff;border:1px solid #e5eaf2;border-radius:16px;margin:12px 0 14px;box-shadow:0 6px 18px #20345b08;overflow:hidden}
+.courier-reports-box>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 19px}
+.courier-reports-box>summary::-webkit-details-marker{display:none}
+.courier-reports-box>summary span b,.courier-reports-box>summary span small{display:block}
+.courier-reports-box>summary span b{font-size:14px;color:#182747}
+.courier-reports-box>summary span small{font-size:11px;color:#7e899e;margin-top:4px}
+.courier-reports-box>summary strong{font-size:23px;color:#df3549;transition:transform .2s}
+.courier-reports-box[open]>summary{border-bottom:1px solid #edf0f5}
+.courier-reports-box[open]>summary strong{transform:rotate(45deg)}
+.reports-content{padding:12px 14px 14px}
+.report-layer{border:1px solid #e9edf4;border-radius:12px;margin:9px 0;overflow:hidden}
+.report-layer>summary{list-style:none;cursor:pointer;padding:13px 14px;font-size:12px;font-weight:800;color:#243653}
+.report-layer>summary::-webkit-details-marker{display:none}
+.report-layer[open]>summary{background:#f7f9fc;border-bottom:1px solid #e9edf4}
+.report-result{padding:12px 13px;font-size:11px;color:#64718a}
+.report-metrics{display:grid;gap:8px}
+.report-metric,.report-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f5}
+.report-metric span,.report-line span{color:#65728a}
+.report-metric b,.report-line b{color:#182747;text-align:right}
+.report-metric:first-child{background:#f7f9fc;border-radius:10px;padding:12px}
+.report-heading{font-size:11px;color:#253653;margin:14px 0 4px}
+.report-subnote,.report-footnote{font-size:10px;line-height:1.5;color:#8993a7;margin:10px 0 2px}
