@@ -213,3 +213,12 @@
 .drawer-item-content>.courier-top-window>summary .top-window-title b{font-size:13px}
 .drawer-item-content>.courier-top-window>summary .top-window-title small{font-size:11px}
 .drawer-item-content>.courier-top-window>.top-window-content{padding:10px 12px 14px;border-top:1px solid #edf0f5}
+
+/* Üst görev araç çubuğu */
+.courier-workspace-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:4px}
+.courier-workspace-top>.courier-menu-open{width:auto;flex:0 0 auto;margin:0;padding:12px 15px;justify-content:flex-start}
+.courier-workspace-top>.section-title{flex:1;min-width:190px;margin:0}
+.courier-workspace-top>.section-title h2{margin-bottom:0}
+.courier-workspace-top>.section-title .eyebrow{margin-bottom:3px}
+.courier-workspace>.courier-tabs{margin-top:12px}
+@media(max-width:520px){.courier-workspace-top{gap:10px}.courier-workspace-top>.courier-menu-open{padding:11px 12px;font-size:11px}.courier-workspace-top>.section-title{min-width:150px}.courier-workspace-top>.section-title h2{font-size:17px}}
