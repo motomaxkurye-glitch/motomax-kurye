@@ -7,3 +7,40 @@
 .panel{background:white;border:1px solid #e9edf4;border-radius:23px;padding:23px;margin-top:18px;box-shadow:0 12px 35px #20345b0b}.panel-heading{display:flex;justify-content:space-between;align-items:center}.panel-heading .eyebrow{margin-bottom:5px}.panel h2{font-size:20px;letter-spacing:-.6px;margin:0}.lock{width:38px;height:38px;border-radius:12px;background:#f1f4fb;color:#1c3260;display:grid;place-items:center;font-size:23px}.tabs{display:flex;background:#f2f4f8;padding:4px;border-radius:12px;margin:20px 0}.tab{border:0;background:transparent;color:#78839a;padding:10px 12px;border-radius:9px;font:600 12px inherit;flex:1;cursor:pointer}.tab.active{background:white;color:#182747;box-shadow:0 2px 8px #14264a12}
 label{display:block;font-size:11px;font-weight:700;color:#4b5872;margin:14px 0 7px}input,select{width:100%;border:1px solid #e1e6ef;background:#fbfcfe;border-radius:11px;padding:13px 14px;font:14px inherit;color:#172541;outline:none}input:focus,select:focus{border-color:#496ca9;box-shadow:0 0 0 3px #496ca915}.primary{width:100%;border:0;border-radius:12px;background:linear-gradient(100deg,#df3549,#b92340);color:white;font-weight:800;font-size:13px;padding:15px;margin-top:20px;cursor:pointer;box-shadow:0 8px 18px #c32d4530}.primary span{float:right;font-size:18px;line-height:14px}.hint{font-size:10px;line-height:1.6;color:#8a94a8;text-align:center;margin:12px 5px 0}.hidden{display:none}footer{text-align:center;font-size:10px;color:#9aa3b4;padding:20px 8px}#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#142343;color:white;padding:12px 17px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 30px);text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:600px){.app-shell{padding-top:35px}.hero{padding:34px}.panel{padding:28px}}
+
+/* MotoMAX giriş ekranı — premium siyah/kırmızı */
+:root{color-scheme:dark;font-family:'DM Sans',Arial,sans-serif;color:#f7f7fa;background:#090a0e}
+html,body{min-height:100%;background:#090a0e!important;color:#f7f7fa!important}
+body{background:radial-gradient(ellipse at 85% 5%,#52121b 0,transparent 34%),radial-gradient(ellipse at 5% 35%,#211116 0,transparent 38%),#090a0e!important}
+.app-shell{width:min(100% - 28px,540px);padding:20px 0 28px}
+.topbar{padding:5px 3px 20px}
+.brand-mark{background:linear-gradient(145deg,#ff3b47,#a90d1a)!important;box-shadow:0 8px 25px #e51e2a55!important;border:1px solid #ff6570}
+.topbar strong{color:#fff!important}.topbar strong span{color:#ff4652!important}
+.topbar small{color:#a9aab2!important}
+.top-status{background:#1b1d24!important;color:#e5e5e9!important;border:1px solid #393c46!important}
+.top-status i{background:#35d18a!important}
+.hero{background:linear-gradient(130deg,#17191f 0%,#281116 58%,#8e101b 100%)!important;border:1px solid #54262c;box-shadow:0 18px 40px #0007!important;padding:30px 26px 23px}
+.hero:after{border-color:#ffffff12!important}
+.hero .eyebrow,.panel .eyebrow{color:#ff5964!important}
+.hero h1{color:#fff!important}
+.hero h1 span{color:#ff6872!important}
+.hero-copy{color:#dedee4!important}
+.hero-stats{border-color:#ffffff2b!important}
+.hero-stats b{color:#fff!important}
+.hero-stats small{color:#d0c2c5!important}
+.panel{background:linear-gradient(155deg,#1a1c23,#121318)!important;border:1px solid #3a3c46!important;border-radius:22px;padding:24px;margin-top:17px;box-shadow:0 16px 40px #0008!important}
+.panel h2{color:#fff!important}
+.lock{background:#3a2025!important;color:#ff6872!important;border:1px solid #71313a}
+.tabs{background:#101116!important;border:1px solid #343640!important}
+.tab{color:#aeb1bb!important}
+.tab.active{background:linear-gradient(135deg,#f02733,#b90e1b)!important;color:#fff!important;box-shadow:0 5px 14px #e51e2a45!important}
+label{color:#e5e5e9!important}
+input,select{background:#101116!important;color:#fff!important;border:1px solid #41444e!important;border-radius:11px}
+input::placeholder{color:#858995!important}
+input:focus,select:focus{border-color:#ff4652!important;box-shadow:0 0 0 3px #e51e2a25!important}
+.primary{background:linear-gradient(110deg,#f02733,#b90e1b)!important;color:#fff!important;border:1px solid #ff5964!important;box-shadow:0 8px 22px #e51e2a45!important;transition:transform .18s,filter .18s}
+.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.hint{color:#a5a7b0!important}
+footer{color:#858995!important}
+#toast{background:#292b33!important;border:1px solid #484b56!important;color:#fff!important;box-shadow:0 8px 25px #0008}
+@media(max-width:520px){.app-shell{width:min(100% - 22px,540px);padding-top:13px}.hero{padding:25px 21px 20px;border-radius:20px}.hero h1{font-size:32px}.panel{padding:19px;border-radius:19px}.top-status{font-size:10px;padding:7px 9px}}
