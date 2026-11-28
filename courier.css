@@ -17,3 +17,32 @@
 .courier-tab{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;font-size:12px;padding:14px 5px}
 .courier-tab-panel{width:100%;min-width:0}
 @media(max-width:520px){.courier-tabs{gap:6px}.courier-tab{font-size:11px;padding:12px 2px}}
+
+/* Sekme butonları: ortalı, geniş ve tek satır */
+.courier-tabs{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  justify-content:center;
+  align-items:stretch;
+  gap:12px;
+  width:min(100%,680px);
+  margin:18px auto 20px;
+}
+.courier-tabs .courier-tab{
+  flex:1 1 0;
+  min-width:0;
+  min-height:54px;
+  padding:15px 12px;
+  border-radius:13px;
+  text-align:center;
+  white-space:nowrap;
+  font-size:14px;
+  font-weight:800;
+}
+.courier-tab-panel{display:none;width:100%;min-width:0}
+.courier-tab-panel.active{display:block}
+@media(max-width:520px){
+  .courier-tabs{gap:8px;width:100%;margin:15px auto 18px}
+  .courier-tabs .courier-tab{min-height:50px;padding:13px 5px;font-size:12px}
+}
