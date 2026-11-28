@@ -2,3 +2,13 @@
 @media(max-width:520px){.courier-hero h1{font-size:26px}.helmet{font-size:49px;padding:0}.courier-card{padding:16px}.task-top{align-items:flex-start;flex-direction:column}.task-bottom{gap:8px}.task-action{padding:10px}}
 .availability-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.availability-card h2{margin:0;font-size:18px}.availability-card p{font-size:11px;color:#7d879b;margin:5px 0}.availability-card #battery-label{font-size:11px;color:#52617a}.availability-card .task-action.secondary{background:#fff0f1;color:#c52d42}
 .route-card{overflow:hidden}.route-message{font-size:11px;color:#78839a;line-height:1.6}.route-card #courier-route-map{height:290px;width:100%;border-radius:14px;background:#edf1f7}.optimized-stop-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.optimized-stop-list li{display:flex;gap:10px;border:1px solid #e9edf4;border-radius:12px;padding:10px}.stop-number{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:50%;background:#df3549;color:white;font-size:11px;font-weight:800}.optimized-stop-list b,.optimized-stop-list small{display:block}.optimized-stop-list b{font-size:11px}.optimized-stop-list small{font-size:10px;color:#8993a7;margin-top:3px}.route-pin{background:#df3549;color:white;border:2px solid white;border-radius:50%;width:27px;height:27px;display:grid;place-items:center;font-weight:800}@media(max-width:520px){.route-card #courier-route-map{height:240px}}
+/* Kurye görev merkezi sekmeleri */
+.courier-workspace{padding:18px}
+.courier-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 14px}
+.courier-tab{border:1px solid #e5eaf2;background:#f6f8fc;color:#52617a;border-radius:12px;padding:13px 6px;font-size:12px;font-weight:800;cursor:pointer}
+.courier-tab.active{background:#101c3a;color:#fff;border-color:#101c3a;box-shadow:0 5px 14px #101c3a20}
+.courier-tab-panel{display:none}
+.courier-tab-panel.active{display:block}
+.courier-tab-panel .route-card,.pool-inner{border:0;box-shadow:none;padding:0;margin:0}
+.courier-tab-panel .route-card #courier-route-map{height:310px}
+@media(max-width:520px){.courier-workspace{padding:14px}.courier-tab{font-size:10px;padding:12px 3px}.courier-tab-panel .route-card #courier-route-map{height:260px}}
