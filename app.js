@@ -1,3 +1,12 @@
+function normalizePhone(value){
+  const digits=String(value||'').replace(/\D/g,'');
+  if(/^05\d{9}$/.test(digits)) return '+9'+digits;
+  if(/^5\d{9}$/.test(digits)) return '+90'+digits;
+  if(/^905\d{9}$/.test(digits)) return '+'+digits;
+  if(/^\+905\d{9}$/.test(String(value||'').replace(/[\s()-]/g,''))) return String(value).replace(/[\s()-]/g,'');
+  return null;
+}
+
 const tabs = document.querySelectorAll('.tab');
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
@@ -39,9 +48,10 @@ typeSelect.addEventListener('change',()=>{
 loginForm.addEventListener('submit',async event=>{
   event.preventDefault();
   if(!client){notify('Supabase bağlantısı henüz tamamlanmadı. supabase-config.js dosyasına proje bilgilerinizi ekleyin.');return;}
-  const email = document.getElementById('login-email').value.trim();
+  const phone = normalizePhone(document.getElementById('login-phone').value);
   const password = document.getElementById('login-password').value;
-  const {data,error} = await client.auth.signInWithPassword({email,password});
+  if(!phone){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin.');return;}
+  const {data,error} = await client.auth.signInWithPassword({phone,password});
   if(error){notify('Giriş yapılamadı: '+error.message);return;}
   const {data:profileData,error:profileError} = await client
     .from('profiles').select('role,status').eq('id',data.user.id).single();
@@ -62,13 +72,13 @@ registerForm.addEventListener('submit',async event=>{
   if(!client){notify('Supabase bağlantısı henüz tamamlanmadı. supabase-config.js dosyasına proje bilgilerinizi ekleyin.');return;}
   const role = typeSelect.value;
   const fullName = document.getElementById('full-name').value.trim();
-  const email = document.getElementById('reg-email').value.trim();
-  const phone = document.getElementById('reg-phone').value.trim();
+  const phoneInput = document.getElementById('reg-phone').value.trim();
+  const phone = normalizePhone(phoneInput);
   const password = document.getElementById('reg-password').value;
   const businessName = document.getElementById('business-name').value.trim();
   const businessAddress = document.getElementById('business-address').value.trim();
-  if(!/^05\d{9}$/.test(phone.replace(/\s|-/g,''))){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin.');return;}
-  const normalizedPhone = phone.replace(/\s|-/g,'');
+  if(!phone){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin.');return;}
+  const normalizedPhone = phone;
   const metadata = {
     account_type: role,
     full_name: fullName,
@@ -77,7 +87,7 @@ registerForm.addEventListener('submit',async event=>{
     business_address: role === 'business' ? businessAddress : null
   };
   const {data,error} = await client.auth.signUp({
-    email,password,options:{data:metadata}
+    phone,password,options:{data:metadata}
   });
   if(error){notify('Başvuru oluşturulamadı: '+error.message);return;}
   registerForm.reset();
@@ -90,7 +100,7 @@ registerForm.addEventListener('submit',async event=>{
   registerForm.classList.add('hidden');
   notify(data.session
     ? 'Başvurunuz alındı. Yönetici onayından sonra giriş yapabilirsiniz.'
-    : 'Başvurunuz oluşturuldu. E-posta doğrulaması açıksa gelen kutunuzu kontrol edin; ardından yönetici onayını bekleyin.');
+    : 'Başvurunuz oluşturuldu. SMS doğrulamasını tamamlayın; ardından yönetici onayını bekleyin.');
 });
 
 document.getElementById('business-name').required = true;
