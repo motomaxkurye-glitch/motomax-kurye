@@ -106,3 +106,46 @@
 .report-metric:first-child{background:#f7f9fc;border-radius:10px;padding:12px}
 .report-heading{font-size:11px;color:#253653;margin:14px 0 4px}
 .report-subnote,.report-footnote{font-size:10px;line-height:1.5;color:#8993a7;margin:10px 0 2px}
+
+/* Premium MotoMAX rapor tasarımı */
+.courier-reports-box{border:1px solid #dfe5ef;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f8faff 100%);box-shadow:0 12px 32px rgba(16,28,58,.09);position:relative}
+.courier-reports-box>summary{padding:19px 21px;min-height:76px}
+.courier-reports-box>summary span b{font-size:16px;letter-spacing:-.2px}
+.courier-reports-box>summary span small{font-size:11px;margin-top:5px}
+.courier-reports-box>summary strong{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff0f1;color:#d92f45;font-size:22px;box-shadow:0 3px 9px #d92f4514}
+.reports-content{padding:15px}
+.reports-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:13px;padding:19px 17px;border-radius:16px;background:linear-gradient(112deg,#101c3a 0%,#1b315b 70%,#243f70 100%);color:#fff;box-shadow:0 8px 18px #101c3a24}
+.reports-hero:after{content:"";position:absolute;width:145px;height:145px;border:1px solid #ffffff18;border-radius:50%;right:-43px;top:-68px;box-shadow:0 0 0 17px #ffffff08,0 0 0 34px #ffffff06}
+.reports-hero-icon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:#ffffff17;display:grid;place-items:center;font-size:25px;color:#fff}
+.reports-hero>div:nth-child(2){display:flex;flex-direction:column;gap:4px;z-index:1}
+.reports-hero span{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#ffb9c1}
+.reports-hero b{font-size:14px;letter-spacing:-.2px}
+.reports-hero small{font-size:10px;color:#d0d9e9;line-height:1.4}
+.reports-hero-mark{margin-left:auto;font-size:35px;font-weight:950;color:#ffffff16;z-index:1}
+.report-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 15px}
+.report-shortcuts>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:9px 4px;background:#fff;border:1px solid #e9edf5;border-radius:13px;text-align:center}
+.report-shortcuts i{font-style:normal;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#fff0f1;color:#d93248;font-weight:900;font-size:16px}
+.report-shortcuts span{font-size:9px;font-weight:800;color:#56647d}
+.report-layer{margin:10px 0;border:1px solid #e4e9f2;border-radius:14px;background:#fff;box-shadow:0 3px 10px #16274708;transition:border-color .2s,box-shadow .2s}
+.report-layer[open]{border-color:#cbd5e5;box-shadow:0 7px 18px #1627470d}
+.report-layer>summary{position:relative;display:flex;align-items:center;gap:11px;padding:15px 14px;font-size:12px;min-height:54px}
+.report-layer>summary:after{content:"⌄";margin-left:auto;color:#8b96a9;font-size:18px;transition:transform .2s}
+.report-layer[open]>summary:after{transform:rotate(180deg)}
+.report-layer>summary:before{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#fff0f1;color:#d52f45;font-size:12px;font-weight:900}
+#payment-report-layer>summary:before{content:"₺"}
+#income-report-layer>summary:before{content:"↗"}
+#work-report-layer>summary:before{content:"◷"}
+.report-layer[open]>summary{background:linear-gradient(90deg,#f7f9fd,#fff);color:#172744}
+.report-result{padding:14px;font-size:11px}
+.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.report-metric{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px;border:1px solid #e9edf5;border-radius:12px;background:#fff;min-height:72px}
+.report-metric:first-child{grid-column:1/-1;background:linear-gradient(115deg,#fff2f3,#fff);border-color:#f5dadd}
+.report-metric span{font-size:10px;font-weight:700;color:#758198}
+.report-metric b{font-size:17px;letter-spacing:-.4px;color:#172744;text-align:left}
+.report-metric:first-child b{font-size:21px;color:#d52f45}
+.report-line{padding:12px 2px;font-size:11px}
+.report-line b{font-size:12px}
+.report-heading{font-size:11px;letter-spacing:.2px;margin:17px 0 6px;color:#1c2d4c}
+.report-subnote,.report-footnote{font-size:10px;color:#8a95a8;line-height:1.55}
+.report-footnote{text-align:center;padding:7px 9px 0}
+@media(max-width:420px){.reports-content{padding:11px}.reports-hero{padding:16px 13px}.reports-hero b{font-size:12px}.report-shortcuts{gap:6px}.report-shortcuts span{font-size:8px}.report-result{padding:11px}.report-metric b{font-size:15px}}
