@@ -151,3 +151,23 @@
 @media(max-width:420px){.reports-content{padding:11px}.reports-hero{padding:16px 13px}.reports-hero b{font-size:12px}.report-shortcuts{gap:6px}.report-shortcuts span{font-size:8px}.report-result{padding:11px}.report-metric b{font-size:15px}}
 
 .report-date-filter{display:flex;flex-direction:column;gap:8px;padding:13px 14px 4px;position:relative;z-index:2;background:#fff}.report-date-filter label{display:block;margin:0;color:#263958;font-size:12px;font-weight:800}.report-date-filter input[type=date]{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px solid #cbd5e5;border-radius:11px;background:#fff;color:#172744;font:inherit;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:3;color-scheme:light}.report-date-button{display:block;width:100%;border:0;border-radius:10px;background:#172744;color:#fff;font-weight:800;font-size:12px;padding:12px;cursor:pointer;position:relative;z-index:3;pointer-events:auto}
+
+
+/* Üstteki dört açılır kurye penceresi */
+.courier-top-windows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.courier-top-window{min-width:0;background:#fff;border:1px solid #e3e9f2;border-radius:15px;overflow:hidden;box-shadow:0 5px 15px #20345b08}
+.courier-top-window>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:78px;padding:13px;cursor:pointer}
+.courier-top-window>summary::-webkit-details-marker{display:none}
+.top-window-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#fff0f1;font-size:19px}
+.top-window-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.top-window-title b{font-size:11px;line-height:1.35;color:#1c2d4c}
+.top-window-title small{font-size:10px;color:#7b879c}
+.top-window-title small strong{font-size:17px;color:#d83248}
+.top-window-plus{color:#d83248;font-size:21px;transition:transform .2s}
+.courier-top-window[open]>summary{border-bottom:1px solid #edf0f5;background:#fafbfe}
+.courier-top-window[open] .top-window-plus{transform:rotate(45deg)}
+.top-window-content{padding:13px;font-size:11px;line-height:1.6;color:#68758b}
+.top-window-content h2{font-size:16px;color:#1b2d4c;margin:0 0 5px}
+.top-window-content p{margin:0 0 10px}
+.top-window-content #battery-label{display:block;margin-top:9px;color:#7b879c}
+@media(max-width:420px){.courier-top-windows{gap:8px}.courier-top-window>summary{gap:7px;padding:10px;min-height:75px}.top-window-icon{flex-basis:32px;width:32px;height:32px;font-size:16px}.top-window-title b{font-size:10px}.top-window-title small{font-size:9px}.top-window-content{padding:11px}}
