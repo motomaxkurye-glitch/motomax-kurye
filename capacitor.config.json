@@ -1,0 +1,9 @@
+{
+  "appId": "com.motomax.kurye",
+  "appName": "MotoMAX Kurye",
+  "webDir": "mobile-app",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
