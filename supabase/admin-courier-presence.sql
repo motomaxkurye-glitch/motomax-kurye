@@ -1,5 +1,13 @@
--- MotoMAX: kurye çevrimiçi durumunu yönetici kontrolüne bağla.
--- Bu dosyayı Supabase SQL Editor'da bir kez çalıştırın.
+-- MotoMAX: yönetici kurye çevrimiçi durum kontrolü.
+-- Supabase SQL Editor'da bir kez çalıştırın.
+
+alter table public.courier_presence
+  add column if not exists admin_blocked boolean not null default false;
+
+drop policy if exists "courier_read_own_presence" on public.courier_presence;
+create policy "courier_read_own_presence" on public.courier_presence
+for select to authenticated using (courier_id=auth.uid() and public.current_role()='courier');
+grant select on public.courier_presence to authenticated;
 
 create or replace function public.courier_update_presence(
   p_online boolean,
@@ -18,16 +26,23 @@ begin
   if p_online is not true then
     raise exception 'Çevrimdışı duruma yalnızca yönetici alabilir';
   end if;
+  if exists(select 1 from public.courier_presence where courier_id=auth.uid() and admin_blocked=true) then
+    raise exception 'Yönetici çevrimiçi olmanı kapattı. Yöneticiyle iletişime geç.';
+  end if;
   if p_latitude is null or p_longitude is null
      or p_latitude not between -90 and 90
      or p_longitude not between -180 and 180 then
     raise exception 'Çevrimiçi olmak için geçerli GPS konumu gerekir';
   end if;
-  insert into public.courier_presence(courier_id,is_online,latitude,longitude,battery_percent,updated_at)
-  values(auth.uid(),true,p_latitude,p_longitude,p_battery_percent,now())
+  insert into public.courier_presence(courier_id,is_online,latitude,longitude,battery_percent,updated_at,admin_blocked)
+  values(auth.uid(),true,p_latitude,p_longitude,p_battery_percent,now(),false)
   on conflict(courier_id) do update
   set is_online=true,latitude=excluded.latitude,longitude=excluded.longitude,
-      battery_percent=excluded.battery_percent,updated_at=now();
+      battery_percent=excluded.battery_percent,updated_at=now()
+  where public.courier_presence.admin_blocked=false;
+  if not found then
+    raise exception 'Yönetici çevrimiçi olmanı kapattı. Yöneticiyle iletişime geç.';
+  end if;
 end;
 $$;
 revoke all on function public.courier_update_presence(boolean,double precision,double precision,integer) from public;
@@ -48,19 +63,16 @@ begin
   end if;
   if p_online then
     update public.courier_presence
-    set is_online=true,updated_at=now()
+    set is_online=true,admin_blocked=false,updated_at=now()
     where courier_id=p_courier_id and latitude is not null and longitude is not null;
     if not found then
       raise exception 'Kurye henüz GPS konumu paylaşmadı; önce kurye Müsaitim demeli';
     end if;
   else
-    update public.courier_presence
-    set is_online=false,updated_at=now()
-    where courier_id=p_courier_id;
-    if not found then
-      insert into public.courier_presence(courier_id,is_online,updated_at)
-      values(p_courier_id,false,now());
-    end if;
+    insert into public.courier_presence(courier_id,is_online,updated_at,admin_blocked)
+    values(p_courier_id,false,now(),true)
+    on conflict(courier_id) do update
+    set is_online=false,admin_blocked=true,updated_at=now();
   end if;
 end;
 $$;
