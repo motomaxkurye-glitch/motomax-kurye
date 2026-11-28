@@ -227,3 +227,70 @@
 .courier-workspace .round-refresh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .courier-workspace .round-refresh:hover{background:#f1f5fb!important}
 .courier-workspace .round-refresh:active{transform:rotate(35deg)}
+
+
+/* MotoMAX Kurye — kırmızı/siyah premium tema */
+:root{color-scheme:dark}
+body{background:#090a0e!important;color:#f7f7fa!important}
+.courier-shell{color:#f7f7fa}
+.courier-shell .business-header{background:transparent}
+.courier-card{background:#15171d!important;border:1px solid #292c35!important;color:#f7f7fa!important;box-shadow:0 12px 32px rgba(0,0,0,.28)!important}
+.courier-workspace{background:linear-gradient(155deg,#17191f 0%,#101116 100%)!important;border-color:#34303a!important}
+.courier-workspace-top .section-title h2,.courier-shell .section-title h2{color:#fff!important}
+.courier-shell .eyebrow{color:#ff4652!important;letter-spacing:1.6px;font-weight:900}
+.courier-menu-open,.courier-workspace-top>.courier-menu-open{background:#e51e2a!important;border:1px solid #ff4652!important;color:#fff!important;box-shadow:0 7px 18px #e51e2a35!important}
+.courier-menu-open span{color:#fff!important}
+.courier-menu-open-top{background:#e51e2a!important}
+.courier-tabs{gap:9px}
+.courier-tabs .courier-tab{background:#202229!important;border:1px solid #393c46!important;color:#c5c7cf!important;transition:background .2s,border-color .2s,transform .2s}
+.courier-tabs .courier-tab.active{background:linear-gradient(135deg,#f02733,#b90e1b)!important;border-color:#ff4652!important;color:#fff!important;box-shadow:0 7px 18px #e51e2a40!important}
+.courier-shell .round-refresh{background:#24262e!important;border:1px solid #444751!important;color:#ff4652!important}
+.courier-shell .round-refresh:hover{background:#30323b!important}
+.courier-stats{gap:10px}
+.courier-stats div,.courier-shell .task,.courier-shell .availability-card,.courier-shell .route-card,.courier-shell .pool-inner{background:#202229!important;border:1px solid #353842!important;color:#f7f7fa!important}
+.courier-stats small,.courier-shell .task-bottom,.courier-shell .route-message,.courier-shell .safety-copy{color:#a8abb5!important}
+.courier-stats b,.courier-shell .task-top>b,.courier-shell .task-bottom b,.courier-shell .route b{color:#fff!important}
+.courier-shell .route p,.courier-shell .route small{color:#a4a8b3!important}
+.courier-shell .task-bottom{border-color:#3a3d47!important}
+.courier-shell .task-action,.courier-shell .report-date-button{background:linear-gradient(135deg,#f02733,#bd101d)!important;color:#fff!important;box-shadow:0 5px 14px #e51e2a35}
+.courier-shell .task-action.secondary{background:#292c34!important;border:1px solid #454954!important;color:#ff6871!important}
+.courier-shell .status.preparing{background:#3a2a19!important;color:#ffc36b!important}
+.courier-shell .status.onway{background:#252c3b!important;color:#9dbbff!important}
+.courier-shell .status.delivered{background:#17372b!important;color:#72e0a9!important}
+.courier-shell .courier-top-window{background:#202229!important;border-color:#393c46!important;box-shadow:0 6px 18px #0004!important}
+.courier-shell .courier-top-window>summary{background:#202229!important}
+.courier-shell .top-window-title b,.courier-shell .courier-history-box summary span b,.courier-shell .courier-break-box summary span b,.courier-shell .courier-reports-box>summary span b{color:#fff!important}
+.courier-shell .top-window-title small,.courier-shell .courier-top-window .top-window-content,.courier-shell .courier-history-box summary span small,.courier-shell .courier-break-box summary span small,.courier-shell .courier-reports-box>summary span small{color:#a8abb5!important}
+.courier-shell .top-window-icon,.courier-shell .courier-drawer-item .drawer-number,.courier-shell .report-shortcuts i{background:#3a2025!important;color:#ff5964!important}
+.courier-shell .courier-history-box,.courier-shell .courier-break-box,.courier-shell .courier-reports-box,.courier-shell .report-layer,.courier-shell .history-order{background:#202229!important;border-color:#393c46!important;color:#f7f7fa!important}
+.courier-shell .courier-history-box[open] summary,.courier-shell .courier-break-box[open] summary,.courier-shell .courier-reports-box[open]>summary,.courier-shell .report-layer[open]>summary{background:#292b33!important;border-color:#3d404a!important}
+.courier-shell .report-layer>summary,.courier-shell .report-metric,.courier-shell .report-shortcuts>div{background:#25272f!important;border-color:#3b3e48!important;color:#f7f7fa!important}
+.courier-shell .report-metric span,.courier-shell .report-line span,.courier-shell .report-result,.courier-shell .report-heading{color:#c0c2ca!important}
+.courier-shell .report-metric b,.courier-shell .report-line b{color:#fff!important}
+.courier-shell .report-metric:first-child{background:#3a2025!important;border-color:#71313a!important}
+.courier-shell .reports-hero{background:linear-gradient(115deg,#a90f1c 0%,#e51e2a 68%,#ff4652 100%)!important}
+.courier-shell .courier-drawer-backdrop{background:rgba(0,0,0,.72)!important}
+.courier-shell .courier-side-drawer{background:#111217!important;border-left:1px solid #343640!important}
+.courier-shell .courier-drawer-head{background:#111217!important;border-color:#343640!important}
+.courier-shell .courier-drawer-head b{color:#fff!important}
+.courier-shell .courier-drawer-item{background:#1b1d24!important;border-color:#393c46!important}
+.courier-shell .courier-drawer-item>summary b{color:#fff!important}
+.courier-shell .courier-drawer-item>summary small{color:#a8abb5!important}
+.courier-shell .drawer-item-content>.courier-top-window{background:#202229!important}
+.courier-shell .courier-drawer-head button{background:#3a2025!important;color:#ff5964!important}
+.courier-shell footer{color:#8d909a!important}
+.courier-shell .empty-tasks,.courier-shell .demo-note{color:#a8abb5!important}
+.courier-shell #courier-route-map{border:1px solid #454954}
+.courier-shell .optimized-stop-list li{background:#202229!important;border-color:#393c46!important;color:#fff!important}
+.courier-shell .optimized-stop-list b{color:#fff!important}
+.courier-shell .optimized-stop-list small{color:#a8abb5!important}
+.courier-shell .report-date-filter{background:#202229!important}
+.courier-shell .report-date-filter label{color:#fff!important}
+.courier-shell .report-date-filter input[type=date},.courier-shell .break-request-row select{background:#15171d!important;color:#fff!important;border-color:#484b56!important}
+.courier-shell .safety-copy{line-height:1.8}
+.courier-shell .courier-card .section-title{color:#fff!important}
+@media(max-width:520px){
+ .courier-shell{width:min(100% - 22px,760px);padding-top:14px}
+ .courier-shell .courier-card{border-radius:17px!important}
+ .courier-tabs .courier-tab{min-height:48px}
+}
