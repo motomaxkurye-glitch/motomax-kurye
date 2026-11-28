@@ -204,3 +204,12 @@
 .drawer-item-content #courier-history-list{padding:0 4px 8px}
 .drawer-item-content .break-content,.drawer-item-content .reports-content{padding:8px 2px}
 @media(max-width:520px){.courier-menu-open{margin:10px 0 12px}.courier-drawer-item>summary{padding:13px}.courier-side-drawer{padding-left:12px;padding-right:12px}}
+
+/* Durum ve paket sayaçları yan menü içinde */
+.drawer-item-content>.courier-top-window{display:block;margin:0;border:0;border-radius:10px;box-shadow:none;background:#fff}
+.drawer-item-content>.courier-top-window>summary{display:flex;align-items:center;gap:10px;padding:13px 10px;cursor:pointer;list-style:none}
+.drawer-item-content>.courier-top-window>summary::-webkit-details-marker{display:none}
+.drawer-item-content>.courier-top-window>summary .top-window-title{flex:1;min-width:0}
+.drawer-item-content>.courier-top-window>summary .top-window-title b{font-size:13px}
+.drawer-item-content>.courier-top-window>summary .top-window-title small{font-size:11px}
+.drawer-item-content>.courier-top-window>.top-window-content{padding:10px 12px 14px;border-top:1px solid #edf0f5}
