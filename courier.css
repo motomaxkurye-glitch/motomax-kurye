@@ -222,3 +222,8 @@
 .courier-workspace-top>.section-title .eyebrow{margin-bottom:3px}
 .courier-workspace>.courier-tabs{margin-top:12px}
 @media(max-width:520px){.courier-workspace-top{gap:10px}.courier-workspace-top>.courier-menu-open{padding:11px 12px;font-size:11px}.courier-workspace-top>.section-title{min-width:150px}.courier-workspace-top>.section-title h2{font-size:17px}}
+
+.round-refresh{width:42px;height:42px;min-width:42px;padding:0;border:1px solid #e1e6ef;border-radius:50%;background:#fff;color:#24385f;display:inline-grid;place-items:center;box-shadow:0 2px 7px rgba(20,35,65,.10);cursor:pointer;transition:background .18s,transform .18s}
+.round-refresh span{font-size:27px;line-height:1;font-weight:500}
+.round-refresh:hover{background:#f1f5fb}
+.round-refresh:active{transform:rotate(35deg)}
