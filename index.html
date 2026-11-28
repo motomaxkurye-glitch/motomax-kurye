@@ -60,6 +60,12 @@
         <button class="primary" type="submit">Onay başvurusu gönder <span>→</span></button>
         <p class="hint">Başvurunuz telefon numaranızla oluşturulur. Gerekirse SMS doğrulamasını tamamlayın; ardından yönetici onayını bekleyin.</p>
       </form>
+      <form id="otp-form" class="hidden">
+        <p class="hint">Telefonunuza gönderilen SMS doğrulama kodunu girin.</p>
+        <label>SMS doğrulama kodu</label>
+        <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 haneli kod" required>
+        <button class="primary" type="submit">Telefonu doğrula <span>→</span></button>
+      </form>
     </section>
     <footer>© 2026 MotoMAX Kurye · Güvenli teslimat, güçlü ekip.</footer>
   </main>
