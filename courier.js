@@ -58,5 +58,5 @@ document.getElementById('task-list').addEventListener('click',async e=>{const b=
 document.getElementById('pool-list').addEventListener('click',async e=>{const b=e.target.closest('[data-claim]');if(!b)return;b.disabled=true;const {error}=await client.rpc('courier_claim_pool_order',{p_order_id:b.dataset.claim});if(error){notify(error.message);b.disabled=false;return}notify('Sipariş sana atandı.');await Promise.all([loadPool(),loadOrders()])});
 document.getElementById('pool-refresh').addEventListener('click',()=>loadPool().catch(e=>notify(e.message)));
 document.getElementById('refresh').addEventListener('click',()=>Promise.all([loadOrders(),loadPool()]).then(()=>notify('Görevler güncellendi.')).catch(e=>notify(e.message)));
-document.getElementById('logout').addEventListener('click',async()=>{stopPresenceWatch();stopOrderTracking();if(isOnline)await sendPresence(false).catch(()=>{});await client.auth.signOut();location.href='index.html'});
+document.getElementById('logout')?.addEventListener('click',async()=>{stopPresenceWatch();stopOrderTracking();if(isOnline)await sendPresence(false).catch(()=>{});await client.auth.signOut();location.href='index.html'});
 init().catch(e=>notify('Panel açılamadı: '+e.message));
