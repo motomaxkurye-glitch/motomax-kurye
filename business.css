@@ -3,3 +3,55 @@
 .history-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.track-button{border:0;border-radius:9px;background:#eaf1ff;color:#315b9c;padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer}.tracking-card[hidden]{display:none}.tracking-status{font-size:12px;color:#63708a;margin:0 0 10px}#courier-map{width:100%;height:320px;border-radius:14px;overflow:hidden;z-index:1}.map-disclaimer{display:block;color:#929caf;font-size:10px;margin-top:10px}
 
 .delivery-pin-head{display:flex;flex-direction:column;gap:4px;margin:14px 0 8px}.delivery-pin-head b{font-size:12px;color:#263958}.delivery-pin-head small,.delivery-pin-status{font-size:11px;color:#7d899e}.delivery-pin-status{margin:8px 0 14px}#delivery-picker-map{width:100%;height:280px;border:1px solid #e4e9f1;border-radius:14px;overflow:hidden;z-index:1}
+
+/* MotoMAX ortak kırmızı-siyah premium panel teması */
+body{background:#090a0e!important;color:#f5f5f7!important}
+.business-shell,.admin-shell{color:#f5f5f7!important}
+.business-shell .business-hero{background:linear-gradient(125deg,#17191f 0%,#2b1016 58%,#b90f1d 100%)!important;border:1px solid #4a242a;box-shadow:0 14px 32px #0005}
+.business-shell .business-hero h1{color:#fff!important}
+.business-shell .business-hero h1 span{color:#ff5964!important}
+.business-shell .business-hero>p:last-child{color:#e1d5d7!important}
+.business-shell .business-card,.admin-shell .admin-card,.admin-shell .collection-summary article,.admin-shell .collection-group{background:#17191f!important;border:1px solid #343640!important;color:#f5f5f7!important;box-shadow:0 10px 28px #0004!important}
+.business-shell .section-title h2,.admin-shell .section-title h2,.admin-shell h1,.admin-shell h2{color:#fff!important}
+.business-shell .eyebrow,.admin-shell .eyebrow{color:#ff4652!important;font-weight:900;letter-spacing:1.4px}
+.business-shell label,.admin-shell label{color:#e5e5e9!important}
+.business-shell input,.business-shell select,.business-shell textarea,.admin-shell input,.admin-shell select,.admin-shell textarea{background:#101116!important;color:#fff!important;border:1px solid #454852!important;border-radius:10px}
+.business-shell input::placeholder,.business-shell textarea::placeholder,.admin-shell input::placeholder,.admin-shell textarea::placeholder{color:#858995!important}
+.business-shell input:focus,.business-shell select:focus,.business-shell textarea:focus,.admin-shell input:focus,.admin-shell select:focus,.admin-shell textarea:focus{border-color:#f04450!important;box-shadow:0 0 0 3px #e51e2a22!important;outline:none}
+.business-shell .primary,.business-shell button.primary,.business-shell #refresh,.business-shell .approve,.business-shell .track-button{background:linear-gradient(135deg,#f02733,#b90e1b)!important;color:#fff!important;border:1px solid #ff4652!important;box-shadow:0 6px 16px #e51e2a35}
+.business-shell .exit-link{background:#25272f!important;color:#fff!important;border:1px solid #454852!important}
+.business-shell .history-row{border-color:#373a44!important}
+.business-shell .history-row b,.business-shell .delivery-pin-head b{color:#fff!important}
+.business-shell .history-row small,.business-shell .delivery-pin-head small,.business-shell .delivery-pin-status,.business-shell .map-disclaimer,.business-shell .payment-note{color:#a8abb5!important}
+.business-shell .status.preparing{background:#3a2a19!important;color:#ffc36b!important}
+.business-shell .status.onway{background:#252c3b!important;color:#9dbbff!important}
+.business-shell .status.delivered{background:#17372b!important;color:#72e0a9!important}
+.business-shell footer,.admin-shell footer{color:#9295a0!important}
+.admin-shell .admin-header{border-color:#343640!important}
+.admin-shell .admin-brand,.admin-shell .admin-user{color:#fff!important}
+.admin-shell .brand-mark{background:#e51e2a!important;color:#fff!important}
+.admin-shell .admin-welcome{background:linear-gradient(125deg,#17191f,#321116 70%,#8e101b)!important;border:1px solid #49252b!important;border-radius:20px;padding:24px;margin:16px 0}
+.admin-shell .admin-welcome h1{color:#fff!important}
+.admin-shell .admin-welcome p{color:#dedee3!important}
+.admin-shell .metric{background:#17191f!important;border:1px solid #363943!important;box-shadow:0 8px 22px #0004!important}
+.admin-shell .metric span,.admin-shell .metric small{color:#aeb1bb!important}
+.admin-shell .metric b{color:#ff4652!important}
+.admin-shell button.approve,.admin-shell button.reject,.admin-shell .admin-menu-pop button,.admin-shell .collection-back{background:#25272f!important;color:#fff!important;border:1px solid #454852!important}
+.admin-shell button.approve{background:linear-gradient(135deg,#f02733,#b90e1b)!important;border-color:#ff4652!important}
+.admin-shell button.reject{background:#3a2025!important;color:#ff747d!important;border-color:#71313a!important}
+.admin-shell .admin-menu-pop{background:#202229!important;border:1px solid #41444e!important}
+.admin-shell .admin-menu-pop button:hover{background:#3a2025!important}
+.admin-shell .admin-user .online-dot{background:#35d18a!important}
+.admin-shell .collection-summary span,.admin-shell .collection-numbers small,.admin-shell .collection-group-head span{color:#aeb1bb!important}
+.admin-shell .collection-summary b,.admin-shell .collection-group-head b,.admin-shell .collection-numbers b{color:#fff!important}
+.admin-shell .collection-table th{background:#25272f!important;color:#ff6871!important;border-color:#3b3e48!important}
+.admin-shell .collection-table td{color:#e5e5e9!important;border-color:#3b3e48!important}
+.admin-shell .finance-help,.admin-shell p{color:#b8bac3}
+.admin-shell .finance-overlay{background:#0b0c10!important}
+.admin-shell .finance-overlay-header h1{color:#fff!important}
+.admin-shell .finance-overlay .admin-card{background:#17191f!important}
+.admin-shell .finance-overlay .collection-summary article{background:#17191f!important;border-color:#343640!important}
+.admin-shell .finance-overlay .collection-summary span{color:#aeb1bb!important}
+.admin-shell .finance-overlay .collection-summary b{color:#fff!important}
+.business-shell #courier-map,.business-shell #delivery-picker-map,.admin-shell #courier-map{border:1px solid #454852!important}
+@media(max-width:520px){.business-shell,.admin-shell{width:min(100% - 22px,760px)}.business-shell .business-card,.admin-shell .admin-card{border-radius:17px!important}.business-shell .business-hero{padding:22px}}
