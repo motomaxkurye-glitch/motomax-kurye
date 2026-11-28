@@ -36,8 +36,8 @@
         <button type="button" class="tab" data-mode="register">Başvuru oluştur</button>
       </div>
       <form id="login-form">
-        <label>Telefon numarası</label>
-        <input id="login-phone" type="tel" placeholder="05xx xxx xx xx" autocomplete="tel" inputmode="tel" required>
+        <label>E-posta adresi</label>
+        <input id="login-email" type="email" placeholder="ornek@eposta.com" autocomplete="email" required>
         <label>Şifre</label>
         <input id="login-password" type="password" placeholder="Şifreniz" autocomplete="current-password" required>
         <button class="primary" type="submit">Giriş yap <span>→</span></button>
@@ -50,21 +50,14 @@
           <option value="courier">Kurye</option>
         </select>
         <label>Ad soyad</label><input id="full-name" autocomplete="name" placeholder="Adınız ve soyadınız" required>
-        
-        <label>Telefon numarası</label><input id="reg-phone" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required>
+        <label>E-posta adresi</label><input id="reg-email" type="email" autocomplete="email" placeholder="ornek@eposta.com" required>
         <div id="business-fields">
           <label>İşletme adı</label><input id="business-name" placeholder="İşletmenizin adı">
           <label>İşletme adresi</label><input id="business-address" placeholder="Açık adres">
         </div>
         <label>Şifre oluşturun</label><input id="reg-password" type="password" minlength="8" autocomplete="new-password" placeholder="En az 8 karakter" required>
         <button class="primary" type="submit">Onay başvurusu gönder <span>→</span></button>
-        <p class="hint">Başvurunuz telefon numaranızla oluşturulur. Gerekirse SMS doğrulamasını tamamlayın; ardından yönetici onayını bekleyin.</p>
-      </form>
-      <form id="otp-form" class="hidden">
-        <p class="hint">Telefonunuza gönderilen SMS doğrulama kodunu girin.</p>
-        <label>SMS doğrulama kodu</label>
-        <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 haneli kod" required>
-        <button class="primary" type="submit">Telefonu doğrula <span>→</span></button>
+        <p class="hint">Başvurunuz e-posta adresinizle oluşturulur. E-posta doğrulamasını tamamlayın; ardından yönetici onayını bekleyin.</p>
       </form>
     </section>
     <footer>© 2026 MotoMAX Kurye · Güvenli teslimat, güçlü ekip.</footer>
