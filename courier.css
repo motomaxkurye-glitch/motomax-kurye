@@ -149,3 +149,5 @@
 .report-subnote,.report-footnote{font-size:10px;color:#8a95a8;line-height:1.55}
 .report-footnote{text-align:center;padding:7px 9px 0}
 @media(max-width:420px){.reports-content{padding:11px}.reports-hero{padding:16px 13px}.reports-hero b{font-size:12px}.report-shortcuts{gap:6px}.report-shortcuts span{font-size:8px}.report-result{padding:11px}.report-metric b{font-size:15px}}
+
+.report-date-filter{display:flex;flex-direction:column;gap:8px;padding:13px 14px 4px;position:relative;z-index:2;background:#fff}.report-date-filter label{display:block;margin:0;color:#263958;font-size:12px;font-weight:800}.report-date-filter input[type=date]{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px solid #cbd5e5;border-radius:11px;background:#fff;color:#172744;font:inherit;font-size:16px;cursor:pointer;pointer-events:auto;touch-action:manipulation;position:relative;z-index:3;color-scheme:light}.report-date-button{display:block;width:100%;border:0;border-radius:10px;background:#172744;color:#fff;font-weight:800;font-size:12px;padding:12px;cursor:pointer;position:relative;z-index:3;pointer-events:auto}
