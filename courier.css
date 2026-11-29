@@ -709,3 +709,8 @@ html body .drawer-ref-footer button{height:52px!important;border:1px solid #8b35
 html body .drawer-ref-footer button:active{transform:scale(.985)!important}
 html body .drawer-close{width:36px!important;height:36px!important;border:1px solid #ffffff26!important;border-radius:11px!important;background:#ffffff14!important;color:#fff!important;font-size:24px!important}
 html body #availability-toggle{width:100%!important;min-height:44px!important;margin-top:12px!important;border-radius:11px!important;background:linear-gradient(110deg,#f02733,#b90e1b)!important;color:#fff!important;font-size:13px!important;font-weight:900!important;box-shadow:0 5px 14px #e51e2a35!important}
+
+/* Akıllı navigasyon - optimize edilmiş rotanın ilk durağına tek dokunuş */
+.route-navigation-start{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:12px 0;padding:11px 16px;border:1px solid #ff5964;border-radius:12px;background:linear-gradient(110deg,#f02733,#b90e1b);color:#fff;text-decoration:none;text-align:center;font-size:13px;font-weight:850;box-shadow:0 5px 14px #e51e2a30}
+.route-navigation-start:active{transform:scale(.985)}
+.route-navigation-start[aria-disabled="true"]{opacity:.45;pointer-events:none;filter:grayscale(.5)}
