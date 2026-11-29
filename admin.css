@@ -81,3 +81,52 @@ body{background:#090a0e!important;color:#f5f5f7!important}
 .admin-shell .finance-overlay .collection-summary b{color:#fff!important}
 .business-shell #courier-map,.business-shell #delivery-picker-map,.admin-shell #courier-map{border:1px solid #454852!important}
 @media(max-width:520px){.business-shell,.admin-shell{width:min(100% - 22px,760px)}.business-shell .business-card,.admin-shell .admin-card{border-radius:17px!important}.business-shell .business-hero{padding:22px}}
+
+
+/* Yeni MotoMAX operasyon paneli yerleşimi */
+.admin-sidebar{position:fixed;z-index:50;left:max(0px,calc((100vw - 1480px)/2));top:0;bottom:0;width:244px;padding:25px 16px;background:#111217;border-right:1px solid #30313a;display:flex;flex-direction:column}
+.sidebar-brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;padding:2px 8px 28px}
+.sidebar-brand .brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;font-size:22px;font-weight:900;background:linear-gradient(145deg,#ff3b47,#a90d1a);color:#fff}
+.sidebar-brand b{display:block;font-size:19px;letter-spacing:-.5px}.sidebar-brand b span{color:#ff4b57}.sidebar-brand small{display:block;color:#989aa4;font-size:8px;letter-spacing:1.6px;margin-top:3px}
+.sidebar-caption{font-size:9px;font-weight:900;letter-spacing:1.8px;color:#777a86;padding:0 12px 12px}
+.sidebar-nav{display:grid;gap:6px}
+.sidebar-nav a,.sidebar-nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#b9bbc4;text-decoration:none;text-align:left;font:700 12px inherit;cursor:pointer}
+.sidebar-nav a:hover,.sidebar-nav button:hover,.sidebar-nav a:focus-visible{background:#292027;border-color:#4b252d;color:#fff;outline:none}
+.sidebar-nav a:first-child{background:linear-gradient(110deg,#e82936,#a90d1a);color:#fff;box-shadow:0 7px 18px #e51e2a35}
+.sidebar-nav a:first-child span{color:#fff}
+.sidebar-nav a:not(:first-child){font-size:18px}.sidebar-nav a span,.sidebar-nav button span{font-size:12px}
+.sidebar-nav button{font-size:18px}
+.sidebar-bottom{margin-top:auto;padding:14px 10px;border-top:1px solid #30313a;color:#a6a8b2;font-size:10px}
+.sidebar-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35d18a;box-shadow:0 0 0 4px #35d18a20;margin-right:8px}
+.admin-shell{width:min(100% - 32px,1190px);margin:0 24px 0 max(268px,calc((100vw - 1480px)/2 + 268px));padding:24px 0 35px}
+.admin-shell .admin-header{position:sticky;top:0;z-index:20;background:#090a0eeb;backdrop-filter:blur(14px);padding:10px 0 16px;margin-bottom:12px}
+.admin-shell .metric-grid{gap:14px}
+.admin-shell .metric{border-radius:17px;padding:20px;min-height:125px}
+.admin-shell .admin-card{border-radius:18px;padding:22px;margin-top:16px}
+.admin-shell .section-title{gap:12px}
+.admin-shell .admin-welcome{min-height:170px;display:flex;align-items:center}
+.admin-shell .admin-welcome h1{font-size:30px;letter-spacing:-.8px}
+.admin-shell .application{border-color:#343640!important;background:#12141a!important;border-radius:13px;margin-top:10px}
+.admin-shell .order-row{border-color:#343640!important}
+.admin-shell button,.admin-shell select{cursor:pointer}
+.admin-shell section[id]{scroll-margin-top:85px}
+#sidebar-finance{width:100%}
+@media(max-width:900px){
+ .admin-sidebar{position:relative;left:auto;top:auto;bottom:auto;width:auto;margin:0;padding:12px 14px;border-right:0;border-bottom:1px solid #30313a}
+ .sidebar-brand{padding:2px 5px 12px}
+ .sidebar-caption,.sidebar-bottom{display:none}
+ .sidebar-nav{display:flex;overflow-x:auto;padding-bottom:4px;gap:7px}
+ .sidebar-nav a,.sidebar-nav button{flex:0 0 auto;min-height:38px;padding:0 11px;font-size:16px}
+ .sidebar-nav a span,.sidebar-nav button span{font-size:11px}
+ .admin-shell{width:min(100% - 28px,1190px);margin:0 auto;padding-top:10px}
+ .admin-shell .admin-header{position:relative}
+}
+@media(max-width:560px){
+ .admin-sidebar{padding:10px}
+ .sidebar-brand{padding-bottom:10px}
+ .sidebar-nav{margin:0 -2px}
+ .sidebar-nav a,.sidebar-nav button{padding:0 9px;min-height:36px}
+ .admin-shell .admin-card{padding:15px}
+ .admin-shell .admin-welcome{padding:20px}
+ .admin-shell .admin-welcome h1{font-size:25px}
+}
