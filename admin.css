@@ -164,3 +164,6 @@ body{background:#090a0e!important;color:#f5f5f7!important}
 .performance-details{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#526078}
 .performance-details b{color:#172b55}
 @media(max-width:600px){.performance-row{padding:12px;gap:10px}.performance-rank{flex-basis:36px;height:36px}.performance-details{flex-direction:column;gap:4px}}
+
+/* Sipariş yoğunluğu haritası */
+#order-density-map{border:1px solid #454852!important;background:#17191f}.density-stats article{background:#17191f!important;border:1px solid #343640!important}.density-stats article span{color:#aeb1bb!important}.density-stats article b{color:#ff5964!important}
