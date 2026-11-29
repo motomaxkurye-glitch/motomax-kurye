@@ -18,7 +18,35 @@ async function load(){
  const fresh=orders.filter(o=>o.status==='new');document.getElementById('assignment-list').innerHTML=fresh.length?fresh.map(o=>'<article class="application"><div class="applicant-info"><b>#MX-'+o.order_number+' · '+esc(o.customer_name)+'</b><span>Alış: '+esc(o.pickup_address)+'</span><small>Teslimat: '+esc(o.delivery_address)+'</small></div><div class="app-actions"><select id="courier-'+o.id+'"><option value="">Kurye seçin</option>'+couriers.map(c=>'<option value="'+c.id+'">'+esc(c.full_name)+' · '+esc(c.phone)+'</option>').join('')+'</select><button class="approve" data-assign="'+o.id+'">Ata</button></div></article>').join(''):'<p>Kurye atanmayı bekleyen sipariş yok.</p>';
  document.getElementById('all-orders').innerHTML=orders.length?orders.map(o=>'<div class="order-row"><span class="order-number">#MX-'+o.order_number+'</span><span>'+esc(o.customer_name)+' · '+esc(o.delivery_address)+'</span><b class="status">'+statusText(o.status)+'</b></div>').join(''):'<p>Henüz sipariş bulunmuyor.</p>';
 }
-async function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
+
+async function loadCourierPerformance(){
+ const box=document.getElementById('courier-performance-list');
+ box.innerHTML='<p>İstatistikler yükleniyor…</p>';
+ const since=new Date(Date.now()-30*24*60*60*1000).toISOString();
+ const [{data:orders,error:e1},{data:couriers,error:e2}]=await Promise.all([
+  client.from('orders').select('courier_id,status,created_at,delivered_at').eq('status','delivered').gte('delivered_at',since).order('delivered_at',{ascending:false}).limit(5000),
+  client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved')
+ ]);
+ if(e1)throw e1;if(e2)throw e2;
+ const rows=orders||[],profiles=couriers||[],stats=new Map();
+ for(const p of profiles)stats.set(p.id,{name:p.full_name||'Kurye',phone:p.phone||'',count:0,totalMinutes:0,timed:0,last:null});
+ for(const o of rows){
+  if(!o.courier_id)continue;
+  if(!stats.has(o.courier_id))stats.set(o.courier_id,{name:'Onaylı olmayan/hesabı bulunamayan kurye',phone:'',count:0,totalMinutes:0,timed:0,last:null});
+  const s=stats.get(o.courier_id);s.count++;if(!s.last||o.delivered_at>s.last)s.last=o.delivered_at;
+  if(o.created_at&&o.delivered_at){const minutes=(new Date(o.delivered_at)-new Date(o.created_at))/60000;if(Number.isFinite(minutes)&&minutes>=0&&minutes<24*60){s.totalMinutes+=minutes;s.timed++}}
+ }
+ const total=rows.length,active=[...stats.values()].filter(s=>s.count>0).length;
+ const timed=rows.filter(o=>o.created_at&&o.delivered_at).map(o=>(new Date(o.delivered_at)-new Date(o.created_at))/60000).filter(m=>Number.isFinite(m)&&m>=0&&m<24*60);
+ const avg=timed.length?timed.reduce((a,b)=>a+b,0)/timed.length:null;
+ document.getElementById('performance-deliveries').textContent=total.toLocaleString('tr-TR');
+ document.getElementById('performance-active-couriers').textContent=active.toLocaleString('tr-TR');
+ document.getElementById('performance-average-time').textContent=avg==null?'Veri yok':(avg<60?Math.round(avg)+' dk':Math.floor(avg/60)+' sa '+Math.round(avg%60)+' dk');
+ const sorted=[...stats.values()].filter(s=>s.count>0).sort((a,b)=>b.count-a.count||((a.timed?a.totalMinutes/a.timed:Infinity)-(b.timed?b.totalMinutes/b.timed:Infinity)));
+ box.innerHTML=sorted.length?'<div class="application-list">'+sorted.map((s,i)=>'<article class="application"><div class="applicant-icon">'+(i+1)+'</div><div class="applicant-info"><b>'+esc(s.name)+'</b><span>'+esc(s.phone)+'</span><small>Son teslimat: '+(s.last?new Date(s.last).toLocaleString('tr-TR'):'—')+'</small></div><div class="applicant-info"><b>'+s.count+' paket</b><small>Ortalama: '+(s.timed?Math.round(s.totalMinutes/s.timed)+' dk':'Veri yok')+'</small></div></article>').join('')+'</div>':'<p>Son 30 günde teslim edilmiş sipariş bulunmuyor.</p>';
+}
+document.getElementById('refresh-courier-performance')?.addEventListener('click',()=>loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message)));
+\nasync function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
 async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
  box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
@@ -137,7 +165,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  const nav=document.querySelector('.sidebar-nav');
  const welcome=document.getElementById('overview');
  const metrics=document.querySelector('.metric-grid');
- const panels=['applications','dispatch','live-map','breaks','assignments','orders'].map(id=>document.getElementById(id)).filter(Boolean);
+ const panels=['applications','dispatch','live-map','breaks','assignments','orders','courier-performance'].map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
@@ -148,7 +176,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
    link.classList.toggle('active',active);
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
-  if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);
+  if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);\n  if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id!=='overview')history.replaceState(null,'','#'+id);
   else history.replaceState(null,'',location.pathname+location.search);
  }
