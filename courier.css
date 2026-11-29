@@ -375,3 +375,8 @@ body{background:#090a0e!important;color:#f7f7fa!important}
 @media(max-width:520px){.drawer-reference-header{padding:25px 22px 20px}.drawer-ref-item,.drawer-ref-item-details>summary{min-height:96px}.drawer-ref-item b,.drawer-ref-item-details summary b{font-size:19px}}
 
 .drawer-switch-visual{cursor:pointer;transition:background .2s}.drawer-switch-visual:after{transition:transform .2s}.drawer-switch-visual.drawer-switch-on{background:#c5e4de}.drawer-switch-visual.drawer-switch-on:after{transform:translateX(-26px)}
+
+/* Remove the supervisor block; keep the active-status card clean */
+.drawer-chief-card{display:none!important}
+.drawer-reference-header{min-height:260px!important;padding-bottom:24px!important}
+.drawer-active-card{margin-top:24px!important}
