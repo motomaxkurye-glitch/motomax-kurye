@@ -39,7 +39,7 @@ supabase functions deploy push-notify
 Ardından gizli değerleri tanımlayın (tırnak içlerini kendi değerlerinizle değiştirin):
 
 ```bash
-supabase secrets set VAPID_PUBLIC_KEY="PUBLIC_KEY" VAPID_PRIVATE_KEY="PRIVATE_KEY" VAPID_SUBJECT="mailto:iletisim@motomaxkurye.com" MOTOMAX_WEBHOOK_SECRET="WEBHOOK_SECRET"
+supabase secrets set VAPID_PUBLIC_KEY="PUBLIC_KEY" VAPID_PRIVATE_KEY="PRIVATE_KEY" VAPID_SUBJECT="mailto:gkalpmemo2121@gmail.com" MOTOMAX_WEBHOOK_SECRET="WEBHOOK_SECRET" --project-ref tsmbzryngbbusmueuhyl
 ```
 
 Supabase, `SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` ortam değişkenlerini Edge Function için otomatik sağlar. Bunları ayrıca GitHub'a eklemeyin.
