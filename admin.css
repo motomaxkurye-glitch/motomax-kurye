@@ -130,3 +130,6 @@ body{background:#090a0e!important;color:#f5f5f7!important}
  .admin-shell .admin-welcome{padding:20px}
  .admin-shell .admin-welcome h1{font-size:25px}
 }
+
+/* Yönetici panelinde seçilmeyen bölümleri kesin olarak gizle */
+.admin-shell [hidden]{display:none!important}
