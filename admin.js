@@ -96,6 +96,11 @@ document.getElementById('sidebar-courier-payouts')?.addEventListener('click',()=
  window.openCourierPayouts?.();
 });
 
+document.getElementById('sidebar-business-accounts')?.addEventListener('click',()=>{
+ document.querySelectorAll('.sidebar-nav button').forEach(b=>b.classList.toggle('active',b.id==='sidebar-business-accounts'));
+ window.openBusinessAccounts?.();
+});
+
 /* Sol menü: aynı anda yalnızca seçilen yönetim bölümü gösterilir. */
 (function(){
  const nav=document.querySelector('.sidebar-nav');
