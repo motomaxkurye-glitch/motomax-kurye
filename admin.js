@@ -19,6 +19,24 @@ async function load(){
  document.getElementById('all-orders').innerHTML=orders.length?orders.map(o=>'<div class="order-row"><span class="order-number">#MX-'+o.order_number+'</span><span>'+esc(o.customer_name)+' · '+esc(o.delivery_address)+'</span><b class="status">'+statusText(o.status)+'</b></div>').join(''):'<p>Henüz sipariş bulunmuyor.</p>';
 }
 
+async function loadCourierShifts(){
+ const box=document.getElementById('admin-shift-list');if(!box)return;box.innerHTML='<p>Vardiyalar yükleniyor…</p>';
+ const today=new Date();today.setHours(0,0,0,0);const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
+ const [{data:shifts,error:e1},{data:profiles,error:e2}]=await Promise.all([
+  client.from('courier_shifts').select('id,courier_id,started_at,ended_at').gte('started_at',today.toISOString()).lt('started_at',tomorrow.toISOString()).order('started_at',{ascending:false}).limit(1000),
+  client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved')
+ ]);
+ if(e1)throw e1;if(e2)throw e2;
+ const names=new Map((profiles||[]).map(p=>[p.id,p])),rows=shifts||[],now=Date.now();
+ const open=rows.filter(s=>!s.ended_at),closed=rows.filter(s=>s.ended_at);
+ const total=rows.reduce((sum,s)=>sum+Math.max(0,(s.ended_at?new Date(s.ended_at).getTime():now)-new Date(s.started_at).getTime()),0);
+ const fmt=ms=>Math.floor(ms/3600000)+' sa '+Math.floor(ms%3600000/60000)+' dk';
+ document.getElementById('shift-open-count').textContent=open.length;
+ document.getElementById('shift-completed-count').textContent=closed.length;
+ document.getElementById('shift-total-hours').textContent=fmt(total);
+ box.innerHTML=rows.length?'<div class="application-list">'+rows.map(s=>{const p=names.get(s.courier_id)||{};const ms=Math.max(0,(s.ended_at?new Date(s.ended_at).getTime():now)-new Date(s.started_at).getTime());return '<article class="application"><div class="applicant-icon">◷</div><div class="applicant-info"><b>'+esc(p.full_name||'Kurye')+'</b><span>'+(s.ended_at?'Tamamlandı':'🟢 Vardiya açık')+' · '+fmt(ms)+'</span><small>Başlangıç: '+new Date(s.started_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+(s.ended_at?' · Bitiş: '+new Date(s.ended_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'')+(p.phone?' · '+esc(p.phone):'')+'</small></div></article>'}).join('')+'</div>':'<p>Bugün henüz vardiya kaydı bulunmuyor.</p>';
+}
+document.getElementById('refresh-shifts')?.addEventListener('click',()=>loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message)));
 async function loadCourierPerformance(){
  const box=document.getElementById('courier-performance-list');
  box.innerHTML='<p>İstatistikler yükleniyor…</p>';
@@ -165,7 +183,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  const nav=document.querySelector('.sidebar-nav');
  const welcome=document.getElementById('overview');
  const metrics=document.querySelector('.metric-grid');
- const panels=['applications','dispatch','live-map','breaks','assignments','orders','courier-performance'].map(id=>document.getElementById(id)).filter(Boolean);
+ const panels=['applications','dispatch','live-map','breaks','assignments','orders','courier-performance','shifts'].map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
@@ -177,6 +195,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
   if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);\n  if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
+  if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
   if(id!=='overview')history.replaceState(null,'','#'+id);
   else history.replaceState(null,'',location.pathname+location.search);
  }
