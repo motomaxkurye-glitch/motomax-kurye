@@ -651,3 +651,12 @@ button{ -webkit-tap-highlight-color:transparent }
 
 /* Kurye GPS durum bilgisi */
 .courier-gps-detail{display:block;margin:6px 0 0 26px;color:#aeb4c0;font-size:11px;line-height:1.4;font-weight:600}
+
+/* Kurye menüsü - bağımsız 4. bölüm ve iç pencereler */
+.courier-menu-four-content{padding:10px 12px 14px!important;background:#15171d!important}
+.courier-menu-four-item{display:block;margin:8px 0;border:1px solid #393c46;border-radius:12px;background:#202229;color:#f7f7fa;overflow:hidden}
+.courier-menu-four-item>summary{padding:14px 15px;list-style:none;cursor:pointer;font-size:14px;font-weight:750;color:#fff}
+.courier-menu-four-item>summary::-webkit-details-marker{display:none}
+.courier-menu-four-item>summary:after{content:"⌄";float:right;color:#ff5964;font-size:18px}
+.courier-menu-four-item[open]>summary{border-bottom:1px solid #393c46;background:#292b33}
+.courier-menu-four-item>div{padding:14px 15px;color:#f7f7fa;font-size:14px;font-weight:800}
