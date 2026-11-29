@@ -642,3 +642,6 @@ button{ -webkit-tap-highlight-color:transparent }
 
 /* İkonlu müşteri arama ve müşteri konumu kısayolları */
 .task-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 4px}.task-quick-link.task-quick-icon{min-height:46px;padding:9px;display:flex;align-items:center;justify-content:center}.task-quick-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.task-quick-icon:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Küçük, normal boyutlu simgeler; müşteri telefonu ve adresinin hemen altında */
+.task-quick-actions{display:none!important}.task-inline-icons{display:flex;align-items:center;gap:9px;margin-top:4px}.task-inline-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:18px;min-height:18px;padding:0;border:0;background:transparent;color:#bfc4ce;text-decoration:none;box-shadow:none;border-radius:0}.task-inline-icon svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.task-inline-icon:active{color:#fff}.task-inline-icon[aria-disabled="true"]{opacity:.35;pointer-events:none}.task-customer-contact{margin-bottom:0}
