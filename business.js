@@ -24,4 +24,4 @@ document.getElementById('refresh').addEventListener('click',()=>loadOrders().cat
 document.getElementById('logout').addEventListener('click',async()=>{if(trackingChannel)await client.removeChannel(trackingChannel);await client.auth.signOut();location.href='index.html'});
 init().catch(e=>notify('Panel açılamadı: '+e.message));
 
-document.getElementById('enable-business-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enable(e.currentTarget));
+document.getElementById('enable-business-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enablePush(client,e.currentTarget));
