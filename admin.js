@@ -163,4 +163,4 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
 })();
 
 
-document.getElementById('enable-admin-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enable(e.currentTarget));
+document.getElementById('enable-admin-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enablePush(client,e.currentTarget));
