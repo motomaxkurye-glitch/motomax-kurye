@@ -21,46 +21,64 @@ async function load(){
 async function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
 async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
- const [presenceResult,profileResult]=await Promise.all([
-  client.from('courier_presence').select('courier_id,is_online,latitude,longitude,battery_percent,updated_at,admin_blocked'),
-  client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved')
- ]);
- if(presenceResult.error)throw presenceResult.error;
- if(profileResult.error)throw profileResult.error;
- let breaks=[];
+ box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
  try{
-  const br=await client.from('courier_break_requests').select('courier_id,duration_minutes,expires_at').eq('status','approved').gt('expires_at',new Date().toISOString());
-  if(!br.error)breaks=br.data||[];
- }catch{}
- const breakMap=Object.fromEntries(breaks.map(x=>[x.courier_id,x]));
- const presenceById=Object.fromEntries((presenceResult.data||[]).map(x=>[x.courier_id,x]));
- const profiles=profileResult.data||[];
- const names=Object.fromEntries(profiles.map(p=>[p.id,p]));
- // Presence kaydı henüz oluşmamış onaylı kuryeler de listede görünür.
- const rows=profiles.map(p=>presenceById[p.id]||{courier_id:p.id,is_online:false,admin_blocked:false,latitude:null,longitude:null,battery_percent:null,updated_at:null});
- box.innerHTML=rows.length?rows.map(c=>{
-  const p=names[c.courier_id]||{};
-  const allowed=!c.admin_blocked;
-  const fresh=c.updated_at&&Date.now()-new Date(c.updated_at).getTime()<120000;
-  const online=!!c.is_online&&!!fresh&&allowed;
-  const br=breakMap[c.courier_id];
-  const state=br?'☕ Molada ('+Math.max(1,Math.ceil((new Date(br.expires_at)-Date.now())/60000))+' dk kaldı)':(!allowed?'⛔ Yönetici tarafından pasife alındı':(online?'🟢 Çevrimiçi':'🟡 Aktif · Kurye GPS ile Müsaitim demeli'));
-  const updated=c.updated_at?new Date(c.updated_at).toLocaleTimeString('tr-TR'):'Henüz konum göndermedi';
-  return '<div class="application"><div class="applicant-info"><b>'+esc(p.full_name||'Kurye')+'</b><span>'+state+' · Pil: '+(c.battery_percent==null?'Bilgi yok':'%'+c.battery_percent)+'</span><small>Son güncelleme: '+updated+'</small></div><div class="app-actions"><button type="button" class="'+(allowed?'reject':'approve')+'" data-presence-id="'+c.courier_id+'" data-presence-next="'+(!allowed)+'">'+(allowed?'Pasif yap':'Aktif yap')+'</button></div></div>';
- }).join(''):'<p>Onaylı kurye bulunmuyor.</p>';
- if(!window.L)return;
- if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap)}
- Object.values(presenceMarkers).forEach(m=>adminMap.removeLayer(m));presenceMarkers={};
- const pts=[];
- for(const c of rows){
-  if(c.is_online&&!c.admin_blocked&&c.updated_at&&Date.now()-new Date(c.updated_at).getTime()<120000&&c.latitude!=null&&c.longitude!=null){
-   const p=names[c.courier_id]||{};
-   const courierIcon=L.divIcon({className:'courier-motorcycle-marker',html:'<div style="width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid #df3549;box-shadow:0 2px 8px #0003;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1">🏍️</div>',iconSize:[38,38],iconAnchor:[19,19]});
-   const m=L.marker([c.latitude,c.longitude],{icon:courierIcon}).addTo(adminMap).bindPopup(esc(p.full_name||'Kurye')+(breakMap[c.courier_id]?' · Molada':'')+' · Pil '+(c.battery_percent==null?'bilinmiyor':'%'+c.battery_percent));
-   presenceMarkers[c.courier_id]=m;pts.push([c.latitude,c.longitude]);
+  const [presenceResult,profileResult]=await Promise.all([
+   client.from('courier_presence').select('courier_id,is_online,latitude,longitude,battery_percent,updated_at,admin_blocked'),
+   client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved')
+  ]);
+  let presenceData=presenceResult.data||[];
+  let hasAdminBlocked=true;
+  if(presenceResult.error){
+   const msg=String(presenceResult.error.message||'');
+   if(/admin_blocked|column .* does not exist|schema cache/i.test(msg)){
+    const retry=await client.from('courier_presence').select('courier_id,is_online,latitude,longitude,battery_percent,updated_at');
+    if(retry.error)throw retry.error;
+    presenceData=(retry.data||[]).map(x=>({...x,admin_blocked:false}));
+    hasAdminBlocked=false;
+   }else throw presenceResult.error;
   }
+  if(profileResult.error)throw profileResult.error;
+  let breaks=[];
+  try{
+   const br=await client.from('courier_break_requests').select('courier_id,duration_minutes,expires_at').eq('status','approved').gt('expires_at',new Date().toISOString());
+   if(!br.error)breaks=br.data||[];
+  }catch{}
+  const breakMap=Object.fromEntries(breaks.map(x=>[x.courier_id,x]));
+  const presenceById=Object.fromEntries(presenceData.map(x=>[x.courier_id,x]));
+  const profiles=profileResult.data||[];
+  const names=Object.fromEntries(profiles.map(p=>[p.id,p]));
+  const rows=profiles.map(p=>presenceById[p.id]||{courier_id:p.id,is_online:false,admin_blocked:false,latitude:null,longitude:null,battery_percent:null,updated_at:null});
+  box.innerHTML=rows.length?rows.map(c=>{
+   const p=names[c.courier_id]||{};
+   const allowed=!c.admin_blocked;
+   const fresh=c.updated_at&&Date.now()-new Date(c.updated_at).getTime()<120000;
+   const online=!!c.is_online&&!!fresh&&allowed;
+   const br=breakMap[c.courier_id];
+   const state=br?'☕ Molada ('+Math.max(1,Math.ceil((new Date(br.expires_at)-Date.now())/60000))+' dk kaldı)':(!allowed?'⛔ Yönetici tarafından pasife alındı':(online?'🟢 Çevrimiçi':'🟡 Çevrimdışı'));
+   const updated=c.updated_at?new Date(c.updated_at).toLocaleTimeString('tr-TR'):'Henüz konum göndermedi';
+   return '<div class="application"><div class="applicant-info"><b>'+esc(p.full_name||'Kurye')+'</b><span>'+state+' · Pil: '+(c.battery_percent==null?'Bilgi yok':'%'+c.battery_percent)+'</span><small>Son güncelleme: '+updated+'</small></div><div class="app-actions"><button type="button" class="'+(allowed?'reject':'approve')+'" data-presence-id="'+c.courier_id+'" data-presence-next="'+(!allowed)+'">'+(allowed?'Pasif yap':'Aktif yap')+'</button></div></div>';
+  }).join(''):'<p>Onaylı kurye bulunmuyor.</p>';
+  if(!hasAdminBlocked)box.insertAdjacentHTML('afterbegin','<p class="muted">Bilgi: admin_blocked veritabanı alanı henüz bulunamadı; liste geçici uyumluluk modunda gösteriliyor.</p>');
+  if(!window.L)return;
+  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap)}
+  Object.values(presenceMarkers).forEach(m=>adminMap.removeLayer(m));presenceMarkers={};
+  const pts=[];
+  for(const c of rows){
+   if(c.is_online&&!c.admin_blocked&&c.updated_at&&Date.now()-new Date(c.updated_at).getTime()<120000&&c.latitude!=null&&c.longitude!=null){
+    const p=names[c.courier_id]||{};
+    const courierIcon=L.divIcon({className:'courier-motorcycle-marker',html:'<div style="width:38px;height:38px;border-radius:50%;background:#fff;border:3px solid #df3549;box-shadow:0 2px 8px #0003;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1">🏍️</div>',iconSize:[38,38],iconAnchor:[19,19]});
+    const m=L.marker([c.latitude,c.longitude],{icon:courierIcon}).addTo(adminMap).bindPopup(esc(p.full_name||'Kurye')+(breakMap[c.courier_id]?' · Molada':'')+' · Pil '+(c.battery_percent==null?'bilinmiyor':'%'+c.battery_percent));
+    presenceMarkers[c.courier_id]=m;pts.push([c.latitude,c.longitude]);
+   }
+  }
+  if(pts.length)adminMap.fitBounds(pts,{padding:[25,25],maxZoom:15});
+ }catch(error){
+  const message=error?.message||String(error);
+  box.innerHTML='<p style="color:#df3549">Kurye listesi yüklenemedi: '+esc(message)+'</p><button type="button" id="retry-courier-presence">Tekrar dene</button>';
+  document.getElementById('retry-courier-presence')?.addEventListener('click',()=>loadPresence());
+  notify('Kurye listesi yüklenemedi: '+message);
  }
- if(pts.length)adminMap.fitBounds(pts,{padding:[25,25],maxZoom:15});
 }
 document.getElementById('application-list').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_review_application',{p_profile_id:b.dataset.id,p_decision:b.dataset.review});if(error){notify(error.message);b.disabled=false;return}notify('Başvuru kararı kaydedildi.');await load()});
 document.getElementById('assignment-list').addEventListener('click',async e=>{const b=e.target.closest('[data-assign]');if(!b)return;const select=document.getElementById('courier-'+b.dataset.assign);if(!select.value){notify('Önce kurye seçin.');return}b.disabled=true;const {error}=await client.rpc('admin_assign_courier',{p_order_id:b.dataset.assign,p_courier_id:select.value});if(error){notify(error.message);b.disabled=false;return}notify('Kurye siparişe atandı.');await load()});
