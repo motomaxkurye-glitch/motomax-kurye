@@ -83,3 +83,15 @@ body{background:#090a0e!important;color:#f5f5f7!important}
  .business-shell .business-header{position:relative}
 }
 @media(max-width:520px){.business-sidebar{padding:10px}.business-shell .business-card{padding:16px}.business-shell .business-hero{padding:22px}}
+
+/* İşletme sipariş düzenleme ve iptal */
+.business-shell .order-edit-button,.business-shell .order-cancel-button{border:1px solid #454852;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer;background:#25272f;color:#fff}
+.business-shell .order-cancel-button{background:#3a2025;color:#ff8b92;border-color:#71313a}
+.business-shell .business-edit-dialog{width:min(560px,calc(100% - 28px));max-height:90vh;overflow:auto;border:1px solid #454852;border-radius:18px;padding:22px;background:#17191f;color:#fff;box-shadow:0 25px 80px #000b}
+.business-shell .business-edit-dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+.business-shell .business-edit-dialog .section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.business-shell .business-edit-dialog h2{margin:0;color:#fff}
+.business-shell .business-edit-dialog label{display:block;margin:12px 0 6px;font-size:12px}
+.business-shell .business-edit-dialog input,.business-shell .business-edit-dialog select,.business-shell .business-edit-dialog textarea{width:100%;padding:11px;border-radius:9px}
+.business-shell .edit-dialog-actions{display:flex;justify-content:flex-end;margin-top:18px}
+.business-shell .edit-dialog-actions button{padding:12px 16px;border-radius:10px}
