@@ -38,32 +38,44 @@ async function loadCourierShifts(){
 }
 document.getElementById('refresh-shifts')?.addEventListener('click',()=>loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message)));
 async function loadCourierPerformance(){
- const box=document.getElementById('courier-performance-list');
- box.innerHTML='<p>İstatistikler yükleniyor…</p>';
- const since=new Date(Date.now()-30*24*60*60*1000).toISOString();
- const [{data:orders,error:e1},{data:couriers,error:e2}]=await Promise.all([
-  client.from('orders').select('courier_id,status,created_at,delivered_at').eq('status','delivered').gte('delivered_at',since).order('delivered_at',{ascending:false}).limit(5000),
-  client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved')
+ const box=document.getElementById('courier-performance-list'),period=document.getElementById('performance-period');
+ if(!box)return;
+ const days=Number(period?.value||30);
+ box.innerHTML='<p>Kurye sıralaması hazırlanıyor…</p>';
+ const since=new Date(Date.now()-days*24*60*60*1000).toISOString();
+ const [{data:orders,error:e1},{data:couriers,error:e2},{data:presenceData,error:e3}]=await Promise.all([
+  client.from('orders').select('courier_id,created_at,delivered_at').eq('status','delivered').not('courier_id','is',null).gte('delivered_at',since).order('delivered_at',{ascending:false}).limit(5000),
+  client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved').order('full_name'),
+  client.from('courier_presence').select('courier_id,is_online,updated_at')
  ]);
  if(e1)throw e1;if(e2)throw e2;
- const rows=orders||[],profiles=couriers||[],stats=new Map();
- for(const p of profiles)stats.set(p.id,{name:p.full_name||'Kurye',phone:p.phone||'',count:0,totalMinutes:0,timed:0,last:null});
+ const rows=orders||[],presenceMap=new Map((!e3&&presenceData?presenceData:[]).map(p=>[p.courier_id,p]));
+ const stats=new Map();
+ for(const p of couriers||[])stats.set(p.id,{id:p.id,name:p.full_name||'Kurye',phone:p.phone||'',count:0,totalMinutes:0,timed:0,last:null});
  for(const o of rows){
   if(!o.courier_id)continue;
-  if(!stats.has(o.courier_id))stats.set(o.courier_id,{name:'Onaylı olmayan/hesabı bulunamayan kurye',phone:'',count:0,totalMinutes:0,timed:0,last:null});
-  const s=stats.get(o.courier_id);s.count++;if(!s.last||o.delivered_at>s.last)s.last=o.delivered_at;
-  if(o.created_at&&o.delivered_at){const minutes=(new Date(o.delivered_at)-new Date(o.created_at))/60000;if(Number.isFinite(minutes)&&minutes>=0&&minutes<24*60){s.totalMinutes+=minutes;s.timed++}}
+  if(!stats.has(o.courier_id))continue;
+  const s=stats.get(o.courier_id);s.count++;
+  if(o.delivered_at&&(!s.last||o.delivered_at>s.last))s.last=o.delivered_at;
+  if(o.created_at&&o.delivered_at){const minutes=(new Date(o.delivered_at)-new Date(o.created_at))/60000;if(Number.isFinite(minutes)&&minutes>=0&&minutes<1440){s.totalMinutes+=minutes;s.timed++}}
  }
- const total=rows.length,active=[...stats.values()].filter(s=>s.count>0).length;
- const timed=rows.filter(o=>o.created_at&&o.delivered_at).map(o=>(new Date(o.delivered_at)-new Date(o.created_at))/60000).filter(m=>Number.isFinite(m)&&m>=0&&m<24*60);
+ const values=[...stats.values()];
+ const timed=rows.filter(o=>o.created_at&&o.delivered_at).map(o=>(new Date(o.delivered_at)-new Date(o.created_at))/60000).filter(m=>Number.isFinite(m)&&m>=0&&m<1440);
  const avg=timed.length?timed.reduce((a,b)=>a+b,0)/timed.length:null;
- document.getElementById('performance-deliveries').textContent=total.toLocaleString('tr-TR');
- document.getElementById('performance-active-couriers').textContent=active.toLocaleString('tr-TR');
+ const active=values.filter(s=>s.count>0).length;
+ document.getElementById('performance-deliveries').textContent=rows.length.toLocaleString('tr-TR');
+ document.getElementById('performance-active-couriers').textContent=active.toLocaleString('tr-TR')+' / '+values.length;
  document.getElementById('performance-average-time').textContent=avg==null?'Veri yok':(avg<60?Math.round(avg)+' dk':Math.floor(avg/60)+' sa '+Math.round(avg%60)+' dk');
- const sorted=[...stats.values()].filter(s=>s.count>0).sort((a,b)=>b.count-a.count||((a.timed?a.totalMinutes/a.timed:Infinity)-(b.timed?b.totalMinutes/b.timed:Infinity)));
- box.innerHTML=sorted.length?'<div class="application-list">'+sorted.map((s,i)=>'<article class="application"><div class="applicant-icon">'+(i+1)+'</div><div class="applicant-info"><b>'+esc(s.name)+'</b><span>'+esc(s.phone)+'</span><small>Son teslimat: '+(s.last?new Date(s.last).toLocaleString('tr-TR'):'—')+'</small></div><div class="applicant-info"><b>'+s.count+' paket</b><small>Ortalama: '+(s.timed?Math.round(s.totalMinutes/s.timed)+' dk':'Veri yok')+'</small></div></article>').join('')+'</div>':'<p>Son 30 günde teslim edilmiş sipariş bulunmuyor.</p>';
+ values.sort((a,b)=>b.count-a.count||((a.timed?a.totalMinutes/a.timed:Infinity)-(b.timed?b.totalMinutes/b.timed:Infinity))||a.name.localeCompare(b.name,'tr'));
+ const medals=['🥇','🥈','🥉'];
+ const max=Math.max(1,...values.map(s=>s.count));
+ const now=Date.now();
+ const timeText=s=>s.timed?(s.totalMinutes/s.timed<60?Math.round(s.totalMinutes/s.timed)+' dk':Math.floor(s.totalMinutes/s.timed/60)+' sa '+Math.round(s.totalMinutes/s.timed%60)+' dk'):'Henüz süre verisi yok';
+ const stateText=s=>{const p=presenceMap.get(s.id);return p?.is_online&&p.updated_at&&now-new Date(p.updated_at).getTime()<120000?'🟢 Çevrimiçi':'⚪ Çevrimdışı';};
+ box.innerHTML=values.length?'<div class="performance-leaderboard">'+values.map((s,i)=>'<article class="performance-row"><div class="performance-rank">'+(medals[i]||('#'+(i+1)))+'</div><div class="performance-main"><div class="performance-heading"><b>'+esc(s.name)+'</b><span>'+stateText(s)+'</span></div><small>'+esc(s.phone)+' · Son teslimat: '+(s.last?new Date(s.last).toLocaleString('tr-TR'):'Bu dönemde teslimat yok')+'</small><div class="performance-bar"><span style="width:'+Math.round(s.count/max*100)+'%"></span></div><div class="performance-details"><b>'+s.count+' paket</b><span>Ortalama teslimat: '+timeText(s)+'</span></div></div></article>').join('')+'</div>':'<p>Onaylı kurye bulunmuyor.</p>';
 }
-document.getElementById('refresh-courier-performance')?.addEventListener('click',()=>loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message)));
+document.getElementById('refresh-courier-performance')?.addEventListener('click',()=>loadCourierPerformance().catch(e=>{document.getElementById('courier-performance-list').textContent='Performans verileri yüklenemedi: '+e.message;notify('Performans verileri yüklenemedi: '+e.message)}));
+document.getElementById('performance-period')?.addEventListener('change',()=>loadCourierPerformance().catch(e=>{document.getElementById('courier-performance-list').textContent='Performans verileri yüklenemedi: '+e.message;notify(e.message)}));
 
 async function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
 async function loadPresence(){
