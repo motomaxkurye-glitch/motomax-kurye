@@ -40,12 +40,13 @@ async function loadPresence(){
  const rows=profiles.map(p=>presenceById[p.id]||{courier_id:p.id,is_online:false,admin_blocked:false,latitude:null,longitude:null,battery_percent:null,updated_at:null});
  box.innerHTML=rows.length?rows.map(c=>{
   const p=names[c.courier_id]||{};
-  const active=!!c.is_online&&!c.admin_blocked;
+  const allowed=!c.admin_blocked;
   const fresh=c.updated_at&&Date.now()-new Date(c.updated_at).getTime()<120000;
+  const online=!!c.is_online&&!!fresh&&allowed;
   const br=breakMap[c.courier_id];
-  const state=br?'☕ Molada ('+Math.max(1,Math.ceil((new Date(br.expires_at)-Date.now())/60000))+' dk kaldı)':(c.admin_blocked?'⛔ Yönetici tarafından pasife alındı':(active&&fresh?'🟢 Aktif':'⚪ Pasif'));
+  const state=br?'☕ Molada ('+Math.max(1,Math.ceil((new Date(br.expires_at)-Date.now())/60000))+' dk kaldı)':(!allowed?'⛔ Yönetici tarafından pasife alındı':(online?'🟢 Çevrimiçi':'🟡 Aktif · Kurye GPS ile Müsaitim demeli'));
   const updated=c.updated_at?new Date(c.updated_at).toLocaleTimeString('tr-TR'):'Henüz konum göndermedi';
-  return '<div class="application"><div class="applicant-info"><b>'+esc(p.full_name||'Kurye')+'</b><span>'+state+' · Pil: '+(c.battery_percent==null?'Bilgi yok':'%'+c.battery_percent)+'</span><small>Son güncelleme: '+updated+'</small></div><div class="app-actions"><button type="button" class="'+(active?'reject':'approve')+'" data-presence-id="'+c.courier_id+'" data-presence-next="'+(!active)+'">'+(active?'Pasif yap':'Aktif yap')+'</button></div></div>';
+  return '<div class="application"><div class="applicant-info"><b>'+esc(p.full_name||'Kurye')+'</b><span>'+state+' · Pil: '+(c.battery_percent==null?'Bilgi yok':'%'+c.battery_percent)+'</span><small>Son güncelleme: '+updated+'</small></div><div class="app-actions"><button type="button" class="'+(allowed?'reject':'approve')+'" data-presence-id="'+c.courier_id+'" data-presence-next="'+(!allowed)+'">'+(allowed?'Pasif yap':'Aktif yap')+'</button></div></div>';
  }).join(''):'<p>Onaylı kurye bulunmuyor.</p>';
  if(!window.L)return;
  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap)}
@@ -64,7 +65,7 @@ async function loadPresence(){
 document.getElementById('application-list').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_review_application',{p_profile_id:b.dataset.id,p_decision:b.dataset.review});if(error){notify(error.message);b.disabled=false;return}notify('Başvuru kararı kaydedildi.');await load()});
 document.getElementById('assignment-list').addEventListener('click',async e=>{const b=e.target.closest('[data-assign]');if(!b)return;const select=document.getElementById('courier-'+b.dataset.assign);if(!select.value){notify('Önce kurye seçin.');return}b.disabled=true;const {error}=await client.rpc('admin_assign_courier',{p_order_id:b.dataset.assign,p_courier_id:select.value});if(error){notify(error.message);b.disabled=false;return}notify('Kurye siparişe atandı.');await load()});
 document.getElementById('save-dispatch-mode').addEventListener('click',async()=>{const mode=document.getElementById('dispatch-mode').value;const {error}=await client.rpc('admin_set_dispatch_mode',{p_mode:mode});if(error){notify(error.message);return}notify('Dağıtım modu kaydedildi.');await loadDispatch()});
-document.getElementById('courier-presence-list').addEventListener('click',async e=>{const b=e.target.closest('[data-presence-id]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_set_courier_presence',{p_courier_id:b.dataset.presenceId,p_online:b.dataset.presenceNext==='true'});if(error){notify(error.message);b.disabled=false;return}notify(b.dataset.presenceNext==='true'?'Kurye çevrimiçi yapıldı.':'Kurye çevrimdışı yapıldı.');await loadPresence()});
+document.getElementById('courier-presence-list').addEventListener('click',async e=>{const b=e.target.closest('[data-presence-id]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_set_courier_presence',{p_courier_id:b.dataset.presenceId,p_online:b.dataset.presenceNext==='true'});if(error){notify(error.message);b.disabled=false;return}notify(b.dataset.presenceNext==='true'?'Kurye hesabı etkinleştirildi. Çevrimiçi olmak için GPS ile Müsaitim demeli.':'Kurye pasife alındı.');await loadPresence()});
 document.getElementById('refresh-presence').addEventListener('click',()=>loadPresence().catch(e=>notify(e.message)));
 document.getElementById('refresh').addEventListener('click',()=>load().then(()=>notify('Panel güncellendi.')).catch(e=>notify(e.message)));
 document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
