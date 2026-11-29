@@ -37,16 +37,21 @@ async function loadCourierOptions(){
 }
 async function loadCourierPayout(){
  const courierId=document.getElementById('payout-courier-select').value;
+ const dateValue=document.getElementById('payout-date').value;
  const list=document.getElementById('courier-payout-list');
  if(!courierId){list.innerHTML='<p>Hakedişini görüntülemek için kurye seçin.</p>';document.getElementById('payout-order-count').textContent='0';document.getElementById('payout-total').textContent=money(0);return}
+ if(!dateValue){list.innerHTML='<p>Hakedişleri görmek için takvimden gün seçin.</p>';return}
+ const [year,month,day]=dateValue.split('-').map(Number);
+ const from=new Date(year,month-1,day);
+ const to=new Date(year,month-1,day+1);
  list.textContent='Hakedişler yükleniyor…';
- const {data:orders,error}=await client.from('orders').select('id,order_number,customer_name,business_fee,courier_payout,courier_fee,delivery_distance_km,delivered_at,updated_at').eq('courier_id',courierId).eq('status','delivered').order('delivered_at',{ascending:false}).limit(2000);
+ const {data:orders,error}=await client.from('orders').select('id,order_number,customer_name,business_fee,courier_payout,courier_fee,delivery_distance_km,delivered_at,updated_at').eq('courier_id',courierId).eq('status','delivered').gte('delivered_at',from.toISOString()).lt('delivered_at',to.toISOString()).order('delivered_at',{ascending:false}).limit(2000);
  if(error)throw error;
  const rows=orders||[];
  const total=rows.reduce((sum,o)=>sum+Number(o.courier_payout??o.courier_fee??0),0);
  document.getElementById('payout-order-count').textContent=String(rows.length);
  document.getElementById('payout-total').textContent=money(total);
- list.innerHTML=rows.length?'<div class="collection-table-wrap"><table class="collection-table"><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Mesafe</th><th>Hakediş</th><th>Teslim tarihi</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>#MX-'+esc(o.order_number)+'</td><td>'+esc(o.customer_name||'—')+'</td><td>'+(o.delivery_distance_km==null?'—':Number(o.delivery_distance_km).toFixed(2)+' km')+'</td><td>'+money(o.courier_payout??o.courier_fee)+'</td><td>'+new Date(o.delivered_at||o.updated_at).toLocaleString('tr-TR')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Bu kuryenin henüz teslim edilmiş siparişi bulunmuyor.</p>';
+ list.innerHTML=rows.length?'<div class="collection-table-wrap"><table class="collection-table"><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Mesafe</th><th>Hakediş</th><th>Teslim tarihi</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>#MX-'+esc(o.order_number)+'</td><td>'+esc(o.customer_name||'—')+'</td><td>'+(o.delivery_distance_km==null?'—':Number(o.delivery_distance_km).toFixed(2)+' km')+'</td><td>'+money(o.courier_payout??o.courier_fee)+'</td><td>'+new Date(o.delivered_at||o.updated_at).toLocaleString('tr-TR')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Seçilen gün bu kuryeye ait teslim edilmiş sipariş bulunmuyor.</p>';
 }
 
 const pricingForm=document.getElementById('pricing-form');
@@ -83,11 +88,13 @@ pricingForm?.addEventListener('submit',async e=>{
 });
 document.getElementById('refresh-accounting').addEventListener('click',()=>loadAccounting().catch(e=>notify(e.message)));
 document.getElementById('payout-courier-select').addEventListener('change',()=>loadCourierPayout().catch(e=>notify('Hakedişler yüklenemedi: '+e.message)));
-document.getElementById('refresh-courier-payouts').addEventListener('click',()=>Promise.all([loadCourierOptions(),loadCourierPayout()]).then(()=>notify('Kurye hakedişleri yenilendi.')).catch(e=>notify(e.message)));
+document.getElementById('payout-date').addEventListener('change',()=>loadCourierPayout().catch(e=>notify('Hakedişler yüklenemedi: '+e.message)));
+document.getElementById('refresh-courier-payouts').addEventListener('click',()=>loadCourierOptions().then(()=>loadCourierPayout()).then(()=>notify('Kurye hakedişleri yenilendi.')).catch(e=>notify(e.message)));
 document.getElementById('refresh-collections').addEventListener('click',()=>Promise.all([loadCollections(),loadAccounting()]).then(()=>notify('Tahsilatlar güncellendi.')).catch(e=>notify(e.message)));
 
 window.openFinancePanel=async function(){const panel=document.getElementById('finance-overlay');panel.hidden=false;document.body.classList.add('finance-open');try{await Promise.all([loadCollections(),loadAccounting(),loadCourierOptions()])}catch(e){notify('Muhasebe yüklenemedi: '+e.message)}};
 window.openCourierPayouts=async function(){
+ const dateInput=document.getElementById('payout-date');if(!dateInput.value){const now=new Date();dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
  const panel=document.getElementById('finance-overlay');
  panel.hidden=false;document.body.classList.add('finance-open');
  const inner=panel.querySelector('.finance-overlay-inner');
