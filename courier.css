@@ -588,3 +588,42 @@ html body .round-refresh{background:#292b33!important;border:1px solid #454852!i
 html body .courier-shell footer{color:#858994!important}
 html body .courier-shell #courier-route-map{border:1px solid #454852!important}
 @media(max-width:520px){html body .courier-shell{width:calc(100% - 20px)!important;padding-top:12px!important}html body .courier-workspace{padding:14px!important}}
+
+
+/* Kurye uygulaması - mobil kullanım iyileştirmeleri */
+html{background:#090a0e;min-height:100%;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit;touch-action:manipulation}
+button{ -webkit-tap-highlight-color:transparent }
+.courier-shell{padding-top:max(68px,calc(58px + env(safe-area-inset-top)))!important}
+.courier-workspace{overflow:hidden}
+.courier-workspace-top .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.courier-workspace-top .section-title h2{font-size:clamp(19px,4vw,24px);letter-spacing:-.5px}
+.courier-tabs{position:sticky;top:8px;z-index:20;padding:5px;background:#101116;border:1px solid #30323b;border-radius:15px}
+.courier-tab{min-height:48px;transition:background .18s ease,transform .18s ease}
+.courier-tab:active,.task-action:active,.approve:active{transform:scale(.98)}
+.courier-tab-panel{min-height:150px}
+.task{border-radius:16px;padding:16px}
+.task-top{align-items:center}
+.task-top>b{font-size:14px}
+.task-action,.pool-inner .task-action{min-height:44px;padding:11px 16px;border-radius:11px;font-size:12px}
+.task-bottom{flex-wrap:wrap}
+.empty-tasks{padding:30px 12px;border:1px dashed #454852;border-radius:14px;background:#111319}
+#courier-route-map{overflow:hidden}
+.courier-side-drawer{padding-bottom:env(safe-area-inset-bottom)}
+#toast{max-width:calc(100vw - 28px);left:50%;right:auto;transform:translateX(-50%)}
+@media(max-width:600px){
+ html body .courier-shell{width:calc(100% - 18px)!important;padding-left:0!important;padding-right:0!important}
+ html body .courier-workspace{margin-top:58px!important;padding:13px!important;border-radius:17px!important}
+ .courier-workspace-top .section-title h2{font-size:19px}
+ .courier-tabs{gap:6px;margin:13px auto 15px}
+ .courier-tabs .courier-tab{min-height:47px;padding:10px 3px;font-size:11px;border-radius:10px}
+ .task{padding:13px;margin-top:10px}
+ .task-bottom{align-items:stretch}
+ .task-bottom>span{width:100%}
+ .task-bottom .task-action{width:100%}
+ .courier-card:not(.courier-workspace){padding:15px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
