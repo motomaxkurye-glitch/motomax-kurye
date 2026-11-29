@@ -83,6 +83,7 @@ async function loadPresence(){
  }catch(error){
   const message=error?.message||String(error);
   box.innerHTML='<p style="color:#df3549">Kurye listesi yüklenemedi: '+esc(message)+'</p><button type="button" id="retry-courier-presence">Tekrar dene</button>';
+  document.getElementById('retry-courier-presence')?.addEventListener('click',()=>loadPresence());
   notify('Kurye listesi yüklenemedi: '+message);
  }
 }
