@@ -34,7 +34,7 @@ create or replace function public.admin_update_motomax_pricing(
 language plpgsql security definer set search_path = ''
 as $$
 begin
-  if public.current_role() <> 'admin' then
+  if coalesce(public.current_role()::text,'') <> 'admin' then
     raise exception 'Bu işlem için yönetici yetkisi gerekir';
   end if;
   if p_business_base_fee is null or p_business_base_fee < 0
