@@ -26,7 +26,38 @@ async function loadCollections(){
  document.getElementById('collection-groups').innerHTML=grouped.length?grouped.map(g=>'<article class="collection-group"><div class="collection-group-head"><b>'+esc(g.courier)+'</b><span>'+esc(g.business)+'</span></div><div class="collection-numbers"><div><small>Nakit</small><b>'+money(g.cash)+'</b></div><div><small>Kredi kartı</small><b>'+money(g.card)+'</b></div><div><small>Toplam</small><b>'+money(g.cash+g.card)+'</b></div><div><small>Sipariş</small><b>'+g.count+'</b></div></div>'+(g.other?'<small class="collection-note">Ödeme türü belirtilmemiş: '+money(g.other)+'</small>':'')+'</article>').join(''):'<p>Henüz teslim edilmiş sipariş bulunmuyor.</p>';
  document.getElementById('collection-details').innerHTML=rows.length?'<div class="collection-table-wrap"><table class="collection-table"><thead><tr><th>Sipariş</th><th>Kurye</th><th>İşletme</th><th>Ödeme</th><th>Tutar</th><th>Teslim tarihi</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>#MX-'+esc(o.order_number)+'</td><td>'+esc(courierNames[o.courier_id]||'Atanmamış')+'</td><td>'+esc(businessNames[o.business_id]||'Bilinmiyor')+'</td><td>'+({cash:'Nakit',card:'Kredi kartı',online:'Online'}[o.payment_method]||'Belirtilmemiş')+'</td><td>'+money(o.order_price)+'</td><td>'+new Date(o.delivered_at||o.created_at).toLocaleString('tr-TR')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Henüz teslim edilmiş sipariş bulunmuyor.</p>';
 }
-document.getElementById('pricing-form').addEventListener('submit',async e=>{e.preventDefault();const val=id=>Number(document.getElementById(id).value);const values=['pricing-business','pricing-courier','pricing-included-km','pricing-business-extra','pricing-courier-extra'].map(val);if(values.some(x=>!Number.isFinite(x)||x<0)){notify('Tüm fiyat ve kilometre alanları sıfır veya daha büyük olmalı.');return}const b=e.submitter;b.disabled=true;const {error}=await client.rpc('admin_update_motomax_pricing',{p_business_base_fee:values[0],p_courier_base_fee:values[1],p_included_km:values[2],p_business_extra_km_fee:values[3],p_courier_extra_km_fee:values[4]});if(error){notify(error.message);b.disabled=false;return}notify('Genel paket fiyatları kaydedildi.');await loadAccounting();b.disabled=false});
+const pricingForm=document.getElementById('pricing-form');
+const pricingStatus=document.getElementById('pricing-status');
+pricingForm?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const button=pricingForm.querySelector('button[type="submit"]');
+ const val=id=>Number(document.getElementById(id)?.value);
+ const values=['pricing-business','pricing-courier','pricing-included-km','pricing-business-extra','pricing-courier-extra'].map(val);
+ if(values.some(x=>!Number.isFinite(x)||x<0)){
+  const msg='Tüm fiyat ve kilometre alanlarını kontrol edin.';
+  if(pricingStatus)pricingStatus.textContent=msg;
+  notify(msg);return;
+ }
+ button.disabled=true;button.textContent='Kaydediliyor…';
+ if(pricingStatus)pricingStatus.textContent='Fiyatlar kaydediliyor…';
+ try{
+  const {error}=await client.rpc('admin_update_motomax_pricing',{
+   p_business_base_fee:values[0],p_courier_base_fee:values[1],p_included_km:values[2],
+   p_business_extra_km_fee:values[3],p_courier_extra_km_fee:values[4]
+  });
+  if(error)throw error;
+  const msg='Genel paket fiyatları başarıyla kaydedildi.';
+  if(pricingStatus)pricingStatus.textContent=msg;
+  notify(msg);
+  await loadAccounting();
+ }catch(error){
+  const msg='Kaydedilemedi: '+(error?.message||String(error))+' — Supabase SQL Editor bölümünde supabase/motomax-pricing.sql dosyasının tamamını çalıştırın.';
+  if(pricingStatus)pricingStatus.textContent=msg;
+  notify(msg);
+ }finally{
+  button.disabled=false;button.textContent='Genel fiyatları kaydet';
+ }
+});
 document.getElementById('refresh-accounting').addEventListener('click',()=>loadAccounting().catch(e=>notify(e.message)));
 document.getElementById('refresh-collections').addEventListener('click',()=>Promise.all([loadCollections(),loadAccounting()]).then(()=>notify('Tahsilatlar güncellendi.')).catch(e=>notify(e.message)));
 
