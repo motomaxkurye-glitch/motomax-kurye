@@ -636,3 +636,6 @@ button{ -webkit-tap-highlight-color:transparent }
 
 /* Yeni sipariş bildirim izni */
 .business-header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.courier-notify-enable{min-height:42px;padding:9px 13px;border:1px solid #454955;border-radius:11px;background:#1a1c24;color:#f6f6f8;font-size:12px;font-weight:700;cursor:pointer}.courier-notify-enable:disabled{opacity:.6;cursor:default}
+
+/* Bağlantı durumu ve sesli sipariş uyarısı */
+.courier-network-status{margin:8px 0;padding:11px 13px;border-radius:11px;font-size:12px;font-weight:700;line-height:1.4}.courier-network-status.is-offline{display:block;background:#4a2024;border:1px solid #a9444d;color:#fff}.courier-notify-enable{max-width:100%;white-space:normal}
