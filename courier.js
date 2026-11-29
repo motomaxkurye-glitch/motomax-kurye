@@ -53,7 +53,7 @@ document.getElementById('courier-menu-close').addEventListener('click',closeCour
 courierBackdrop.addEventListener('click',closeCourierDrawer);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCourierDrawer();});
 document.querySelectorAll('.courier-drawer-item').forEach(item=>item.addEventListener('toggle',()=>{if(item.open){document.querySelectorAll('.courier-drawer-item').forEach(other=>{if(other!==item)other.open=false;});}}));
-document.getElementById('availability-toggle').addEventListener('click',()=>goOnline());
+document.getElementById('availability-toggle')?.addEventListener('click',()=>goOnline());
 document.getElementById('task-list').addEventListener('click',async e=>{const b=e.target.closest('[data-next]');if(!b)return;b.disabled=true;const {error}=await client.rpc('courier_update_order_status',{p_order_id:b.closest('.task').dataset.id,p_new_status:b.dataset.next});if(error){notify(error.message);b.disabled=false;return}notify(b.dataset.next==='picked_up'?'Sipariş alındı.':'Teslimat tamamlandı.');await loadOrders()});
 document.getElementById('pool-list').addEventListener('click',async e=>{const b=e.target.closest('[data-claim]');if(!b)return;b.disabled=true;const {error}=await client.rpc('courier_claim_pool_order',{p_order_id:b.dataset.claim});if(error){notify(error.message);b.disabled=false;return}notify('Sipariş sana atandı.');await Promise.all([loadPool(),loadOrders()])});
 document.getElementById('pool-refresh').addEventListener('click',()=>loadPool().catch(e=>notify(e.message)));
