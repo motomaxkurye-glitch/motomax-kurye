@@ -64,7 +64,8 @@ async function loadCourierPerformance(){
  box.innerHTML=sorted.length?'<div class="application-list">'+sorted.map((s,i)=>'<article class="application"><div class="applicant-icon">'+(i+1)+'</div><div class="applicant-info"><b>'+esc(s.name)+'</b><span>'+esc(s.phone)+'</span><small>Son teslimat: '+(s.last?new Date(s.last).toLocaleString('tr-TR'):'—')+'</small></div><div class="applicant-info"><b>'+s.count+' paket</b><small>Ortalama: '+(s.timed?Math.round(s.totalMinutes/s.timed)+' dk':'Veri yok')+'</small></div></article>').join('')+'</div>':'<p>Son 30 günde teslim edilmiş sipariş bulunmuyor.</p>';
 }
 document.getElementById('refresh-courier-performance')?.addEventListener('click',()=>loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message)));
-\nasync function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
+
+async function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
 async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
  box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
@@ -194,7 +195,8 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
    link.classList.toggle('active',active);
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
-  if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);\n  if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
+  if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);
+  if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
   if(id!=='overview')history.replaceState(null,'','#'+id);
   else history.replaceState(null,'',location.pathname+location.search);
