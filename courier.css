@@ -639,3 +639,6 @@ button{ -webkit-tap-highlight-color:transparent }
 
 /* Bağlantı durumu ve sesli sipariş uyarısı */
 .courier-network-status{margin:8px 0;padding:11px 13px;border-radius:11px;font-size:12px;font-weight:700;line-height:1.4}.courier-network-status.is-offline{display:block;background:#4a2024;border:1px solid #a9444d;color:#fff}.courier-notify-enable{max-width:100%;white-space:normal}
+
+/* İkonlu müşteri arama ve müşteri konumu kısayolları */
+.task-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 4px}.task-quick-link.task-quick-icon{min-height:46px;padding:9px;display:flex;align-items:center;justify-content:center}.task-quick-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.task-quick-icon:focus-visible{outline:2px solid #fff;outline-offset:3px}
