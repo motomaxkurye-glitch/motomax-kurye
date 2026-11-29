@@ -72,17 +72,18 @@ async function loadBusinessAccount(){
  if(!businessId){history.innerHTML='<p>Cari hesabını görüntülemek için işletme seçin.</p>';['business-account-charges','business-account-payments','business-account-balance'].forEach(id=>document.getElementById(id).textContent=money(0));return}
  const fromValue=document.getElementById('business-account-from').value;
  const toValue=document.getElementById('business-account-to').value;
- let query=client.from('business_account_transactions').select('id,order_id,entry_type,description,amount,occurred_at').eq('business_id',businessId).order('occurred_at',{ascending:false}).limit(3000);
- if(fromValue)query=query.gte('occurred_at',new Date(fromValue+'T00:00:00').toISOString());
- if(toValue){const end=new Date(toValue+'T00:00:00');end.setDate(end.getDate()+1);query=query.lt('occurred_at',end.toISOString())}
  history.textContent='Cari hareketler yükleniyor…';
- const {data,error}=await query;if(error)throw error;
- const rows=data||[];
- const charges=rows.filter(x=>x.entry_type==='charge').reduce((s,x)=>s+Number(x.amount||0),0);
- const payments=rows.filter(x=>x.entry_type==='payment').reduce((s,x)=>s+Number(x.amount||0),0);
+ const {data,error}=await client.from('business_account_transactions').select('id,order_id,entry_type,description,amount,occurred_at').eq('business_id',businessId).order('occurred_at',{ascending:false}).limit(10000);
+ if(error)throw error;
+ const allRows=data||[];
+ const charges=allRows.filter(x=>x.entry_type==='charge').reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const payments=allRows.filter(x=>x.entry_type==='payment').reduce((sum,x)=>sum+Number(x.amount||0),0);
  document.getElementById('business-account-charges').textContent=money(charges);
  document.getElementById('business-account-payments').textContent=money(payments);
  document.getElementById('business-account-balance').textContent=money(charges-payments);
+ const fromDate=fromValue?new Date(fromValue+'T00:00:00'):null;
+ const toDate=toValue?new Date(toValue+'T23:59:59.999'):null;
+ const rows=allRows.filter(x=>{const d=new Date(x.occurred_at);return (!fromDate||d>=fromDate)&&(!toDate||d<=toDate)});
  history.innerHTML=rows.length?'<div class="collection-table-wrap"><table class="collection-table"><thead><tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th>Tutar</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+new Date(x.occurred_at).toLocaleString('tr-TR')+'</td><td>'+(x.entry_type==='charge'?'Borç':'Tahsilat')+'</td><td>'+esc(x.description||'—')+'</td><td>'+(x.entry_type==='charge'?'+':'−')+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Seçilen tarih aralığında cari hareket bulunmuyor.</p>';
 }
 async function openBusinessAccounts(){
