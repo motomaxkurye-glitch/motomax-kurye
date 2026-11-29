@@ -8,11 +8,11 @@ alter table public.orders
 
 create table if not exists public.motomax_pricing (
   id integer primary key default 1 check (id = 1),
-  business_base_fee numeric(10,2) not null default 100 check (business_base_fee >= 0),
-  courier_base_fee numeric(10,2) not null default 70 check (courier_base_fee >= 0),
-  included_km numeric(8,2) not null default 5 check (included_km >= 0),
-  business_extra_km_fee numeric(10,2) not null default 10 check (business_extra_km_fee >= 0),
-  courier_extra_km_fee numeric(10,2) not null default 5 check (courier_extra_km_fee >= 0),
+  business_base_fee numeric(10,2) not null default 0 check (business_base_fee >= 0),
+  courier_base_fee numeric(10,2) not null default 0 check (courier_base_fee >= 0),
+  included_km numeric(8,2) not null default 0 check (included_km >= 0),
+  business_extra_km_fee numeric(10,2) not null default 0 check (business_extra_km_fee >= 0),
+  courier_extra_km_fee numeric(10,2) not null default 0 check (courier_extra_km_fee >= 0),
   updated_at timestamptz not null default now()
 );
 insert into public.motomax_pricing(id) values (1) on conflict(id) do nothing;
