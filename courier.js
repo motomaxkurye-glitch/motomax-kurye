@@ -31,6 +31,20 @@ document.getElementById('payment-report-show').addEventListener('click',loadPaym
 document.getElementById('payment-report-layer').addEventListener('toggle',e=>{if(e.currentTarget.open)loadPaymentReport()});
 document.getElementById('income-report-layer').addEventListener('toggle',e=>{if(e.currentTarget.open)loadIncomeReport()});
 document.getElementById('work-report-layer').addEventListener('toggle',e=>{if(e.currentTarget.open)loadWorkReport()});
+async function loadCourierMenuStats(){
+ const status=document.getElementById('courier-status-value');
+ const assigned=document.getElementById('courier-assigned-value');
+ const picked=document.getElementById('courier-picked-value');
+ const completed=document.getElementById('courier-completed-value');
+ if(status)status.textContent=adminBlocked?'Yönetici tarafından pasife alındı':(isOnline?'Çevrimiçi':'Çevrimdışı');
+ const {data,error}=await client.from('orders').select('status').eq('courier_id',userId);
+ if(error){[assigned,picked,completed].forEach(el=>{if(el)el.textContent='Bilgi alınamadı.'});throw error;}
+ const rows=data||[];
+ if(assigned)assigned.textContent=String(rows.filter(x=>x.status==='assigned').length)+' paket';
+ if(picked)picked.textContent=String(rows.filter(x=>x.status==='picked_up').length)+' paket';
+ if(completed)completed.textContent=String(rows.filter(x=>x.status==='delivered').length)+' paket';
+}
+document.getElementById('courier-menu-four')?.addEventListener('toggle',e=>{if(e.currentTarget.open)loadCourierMenuStats().catch(err=>notify('Kurye bilgileri alınamadı: '+err.message))});
 async function loadCourierHistoryIfOpen(){const box=document.getElementById('courier-history-box');if(box?.open)await loadCourierHistory()}
 async function loadCourierHistory(){const box=document.getElementById('courier-history-list');box.innerHTML='<p class="empty-tasks">Geçmiş siparişler yükleniyor…</p>';const {data,error}=await client.from('orders').select('id,order_number,customer_name,delivery_address,status,created_at').eq('courier_id',userId).in('status',['delivered','cancelled']).order('created_at',{ascending:false}).limit(100);if(error){box.innerHTML='<p class="empty-tasks">Geçmiş siparişler yüklenemedi.</p>';throw error}box.innerHTML=data.length?data.map(o=>'<article class="history-order"><div class="history-order-top"><b>#MX-'+esc(o.order_number)+'</b><span class="history-status '+(o.status==='delivered'?'history-done':'history-cancelled')+'">'+(o.status==='delivered'?'Teslim edildi':'İptal edildi')+'</span></div><p>'+esc(o.customer_name||'Müşteri')+'</p><small>'+esc(o.delivery_address||'Teslimat adresi belirtilmemiş')+'</small><time>'+new Date(o.created_at).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})+'</time></article>').join(''):'<p class="empty-tasks">Henüz geçmiş siparişin bulunmuyor.</p>'}
 document.getElementById('courier-history-box')?.addEventListener('toggle',e=>{if(e.currentTarget.open)loadCourierHistory().catch(err=>notify('Geçmiş siparişler alınamadı: '+err.message))});
