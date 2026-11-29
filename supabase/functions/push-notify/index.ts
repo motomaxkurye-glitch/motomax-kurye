@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
         }
         if (record.status && record.status !== old.status) {
           title = "MotoMAX · Sipariş güncellendi";
-          body = orderNo + " · " + ({new:"Kurye bekleniyor",assigned:"Kurye atandı",picked_up:"Kurye teslim aldı",delivered:"Teslim edildi",cancelled:"İptal edildi"} as Record<string,string>)[record.status] || "Sipariş durumu değişti.";
+          body = orderNo + " · " + (({new:"Kurye bekleniyor",assigned:"Kurye atandı",picked_up:"Kurye teslim aldı",delivered:"Teslim edildi",cancelled:"İptal edildi"} as Record<string,string>)[record.status] || "Sipariş durumu değişti.");
           if (record.business_id) {
             const { data: business } = await supabase.from("businesses").select("profile_id").eq("id", record.business_id).maybeSingle();
             if (business?.profile_id) userIds.add(business.profile_id);
