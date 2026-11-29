@@ -95,7 +95,8 @@ end;
 $$;
 
 drop trigger if exists orders_apply_motomax_pricing on public.orders;
-create trigger orders_apply_motomax_pricing
+drop trigger if exists zz_orders_apply_motomax_pricing on public.orders;
+create trigger zz_orders_apply_motomax_pricing
 before insert or update of pickup_latitude,pickup_longitude,delivery_latitude,delivery_longitude
 on public.orders
 for each row execute function public.apply_motomax_order_pricing();
