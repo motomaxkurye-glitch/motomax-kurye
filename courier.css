@@ -373,3 +373,5 @@ body{background:#090a0e!important;color:#f7f7fa!important}
 #courier-menu-open{background:#6040bb!important;border-radius:12px!important;color:white!important}
 .courier-drawer-backdrop{position:fixed!important;inset:0!important;background:#0006!important;z-index:1001!important}
 @media(max-width:520px){.drawer-reference-header{padding:25px 22px 20px}.drawer-ref-item,.drawer-ref-item-details>summary{min-height:96px}.drawer-ref-item b,.drawer-ref-item-details summary b{font-size:19px}}
+
+.drawer-switch-visual{cursor:pointer;transition:background .2s}.drawer-switch-visual:after{transition:transform .2s}.drawer-switch-visual.drawer-switch-on{background:#c5e4de}.drawer-switch-visual.drawer-switch-on:after{transform:translateX(-26px)}
