@@ -1,33 +1,37 @@
-# MotoMAX backend kurulumu
+# MotoMAX Supabase kurulum ve kontrol rehberi
 
-Bu depo şu anda mobil uyumlu web arayüzü taslaklarını içeriyor. Gerçek kayıt, oturum, onay ve sipariş verileri için Supabase altyapısı kullanılacak.
+MotoMAX web panelleri Supabase Auth ve veritabanına bağlanacak şekilde hazırlanmıştır. Yönetici, işletme ve kurye panellerinin aynı verilerle çalışması için aşağıdaki SQL dosyaları gerekir.
 
-## 1. Supabase projesi oluşturun
-1. https://supabase.com adresine gidip hesap açın.
-2. New project seçin.
-3. Proje adı olarak MotoMAX Kurye yazın.
-4. Güçlü bir veritabanı parolası belirleyip güvenli yerde saklayın.
-5. Proje bölgesi olarak size uygun Avrupa bölgesini seçin.
+## 1. Önce mevcut durumu kontrol edin
 
-## 2. Veritabanı şemasını kurun
-1. Supabase projesinde SQL Editor bölümünü açın.
-2. New query seçin.
-3. Bu depodaki `supabase/schema.sql` dosyasının tamamını yapıştırın.
-4. Run düğmesine basın.
-5. Table Editor bölümünde profiles, businesses, orders ve order_status_events tablolarını kontrol edin.
+Supabase Dashboard > SQL Editor ve Table Editor bölümlerini açın.
 
-## 3. Güvenlik
-- Kullanıcı parolaları yalnızca Supabase Auth'ta tutulur.
-- Yeni işletme ve kurye profilleri otomatik olarak pending olur.
-- Admin rolü herkese açık kayıt formundan verilemez.
-- Yönetici onayı ve kurye ataması sunucu tarafındaki güvenilir işlemle yapılmalıdır.
-- Supabase service_role anahtarını hiçbir zaman tarayıcıya, mobil uygulamaya veya GitHub'a koymayın.
-- Gerçek uygulama bağlantısı eklenmeden önce admin onay/atama için Edge Function'lar ve ek RLS kontrolleri tamamlanmalıdır.
+- Daha önce SQL çalıştırıp çalıştırmadığınızdan emin değilseniz, **hiçbir dosyayı hemen yeniden çalıştırmayın**.
+- `profiles`, `businesses`, `orders` ve `order_status_events` tabloları varsa temel şema daha önce kurulmuş olabilir.
+- Supabase projesinde mevcut tablolar/veriler varsa bunları silmeyin. Önce kurulum durumunu kontrol edin.
 
+## 2. İlk kurulum (veritabanı henüz boşsa)
 
-## 4. İlk yönetici hesabını güvenli oluşturma
-1. Önce uygulamanın kayıt akışı hazır olduğunda kendi telefon numaranızla normal bir hesap başvurusu oluşturun.
-2. Supabase Dashboard > SQL Editor bölümünde aşağıdaki sorguyu kendi kayıtlı telefon numaranızla düzenleyip çalıştırın. Telefonu başında ülke kodu olacak şekilde, profiles tablosundaki kayıtla aynı biçimde yazın.
+SQL Editor > New query bölümünde dosyaları GitHub deposundaki `supabase` klasöründen açın. Her dosyanın tamamını ayrı bir sorgu olarak çalıştırın ve her adımın başarılı olduğunu doğrulayın.
+
+**Çalıştırma sırası:**
+
+1. `supabase/schema.sql` — kullanıcılar, işletmeler, siparişler ve temel güvenlik politikaları.
+2. `supabase/secure-functions.sql` — yönetici onayı, kurye atama ve teslimat durumu işlemleri.
+3. `supabase/dispatch-system.sql` — kurye çevrimiçi durumu, dağıtım ayarları ve sipariş havuzu.
+4. `supabase/live-tracking.sql` — kurye konum paylaşımı ve canlı takip.
+5. `supabase/route-optimization.sql` — koordinatlar, havuzdan sipariş alma ve otomatik atama.
+6. `supabase/accounting-and-order-payment.sql` — sipariş bedeli, ödeme yöntemi ve muhasebe alanları.
+7. `supabase/courier-break-requests.sql` — kurye mola talepleri ve yönetici onayı.
+8. `supabase/courier-work-sessions.sql` — çalışma oturumları.
+9. `supabase/admin-courier-presence.sql` — yöneticinin kurye çevrimiçi durumunu yönetmesi.
+
+**Önemli:** Bu sıra önemlidir. Özellikle `live-tracking.sql`, teslimat durumu fonksiyonunu konum takibiyle birlikte günceller. Dosyaları rastgele sırada çalıştırmayın. Bir sorgu hata verirse sonraki dosyaya geçmeden hatayı kontrol edin.
+
+## 3. İlk yönetici hesabı
+
+1. Uygulamanın kayıt ekranından kendi telefon numaranızla normal bir hesap oluşturun.
+2. Supabase Dashboard > SQL Editor içinde aşağıdaki sorguda telefon numarasını, `profiles` tablosunda kayıtlı değerle bire bir aynı olacak şekilde değiştirin:
 
 ```sql
 update public.profiles
@@ -35,8 +39,29 @@ set role = 'admin', status = 'approved', updated_at = now()
 where phone = '+90XXXXXXXXXX';
 ```
 
-3. Sorgu sonucunda bir satırın güncellendiğini doğrulayın. Yönetici hesabını herkese açık kayıt ekranından seçilebilir yapmayın.
-4. Bu işlemi yalnızca Supabase proje sahibi/yetkili yönetici yapmalıdır.
+3. Sonuçta bir satırın güncellendiğini doğrulayın. Sıfır satır güncellendiyse telefon değeri eşleşmemiştir.
+4. Yönetici rolünü herkese açık kayıt formundan seçilebilir hâle getirmeyin.
 
-## Önemli
-Bu ilk şema altyapı başlangıcıdır; henüz uygulamanın ekranlarına bağlanmamıştır. SQL'i çalıştırdıktan sonra proje URL'si ve anon/publishable key ile istemci bağlantısı yapılabilir. Bu anahtarlar da yalnızca RLS politikaları doğrulandıktan sonra kullanılmalıdır. Service role anahtarını paylaşmayın.
+## 4. Panel test sırası
+
+Kurulum tamamlandıktan sonra şu sırayla test edin:
+
+1. Yönetici hesabıyla giriş yapın; bekleyen başvuru ve sipariş ekranlarının açıldığını kontrol edin.
+2. Test amaçlı bir işletme hesabı oluşturun; yönetici panelinden onaylayın.
+3. Test amaçlı bir kurye hesabı oluşturun; yönetici panelinden onaylayın.
+4. İşletme panelinden deneme siparişi oluşturun.
+5. Yönetici panelinden siparişi test kuryesine atayın.
+6. Kurye panelinde siparişin göründüğünü, teslim alındığını ve teslim edildiğini kontrol edin.
+7. Canlı konum, mola ve muhasebe özelliklerini ayrı ayrı deneyin.
+
+Gerçek müşteri bilgileri yerine test verileri kullanın.
+
+## 5. Güvenlik
+
+- Supabase `service_role` anahtarını tarayıcıya, Android uygulamasına veya GitHub'a koymayın.
+- Yalnızca proje URL'si ve publishable/anon anahtarı istemci tarafında kullanılabilir; veritabanı erişimi RLS ve sunucu tarafı fonksiyonlarıyla korunmalıdır.
+- SQL hatası veya yetki hatası görülürse ekranı zorlayarak kullanmaya devam etmeyin; hata mesajını kontrol edin.
+
+## 6. Bağlantı bilgileri
+
+Panel dosyaları `supabase-config.js` içindeki Supabase URL ve publishable anahtarı kullanır. Bu değerler doğru Supabase projesine ait olmalıdır. Anahtarları sohbet üzerinden paylaşmanız gerekmez.
