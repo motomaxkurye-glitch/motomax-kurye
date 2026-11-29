@@ -88,9 +88,13 @@ document.getElementById('refresh-presence').addEventListener('click',()=>loadPre
 document.getElementById('refresh').addEventListener('click',()=>load().then(()=>notify('Panel güncellendi.')).catch(e=>notify(e.message)));
 document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
 (async()=>{try{const s=await guard();if(s){await Promise.all([load(),loadDispatch(),loadPresence(),loadBreakRequests()]);client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load().catch(e=>notify(e.message))) .on('postgres_changes',{event:'*',schema:'public',table:'courier_presence'},()=>loadPresence().catch(e=>notify(e.message))).on('postgres_changes',{event:'*',schema:'public',table:'courier_break_requests'},()=>loadBreakRequests().catch(e=>notify(e.message))).subscribe();setInterval(()=>{loadPresence().catch(()=>{});loadBreakRequests().catch(()=>{})},30000)}}catch(e){notify('Veriler yüklenemedi: '+e.message)}})();
-function showFinance(){window.openFinancePanel?.()}
+function showFinance(){window.showFinanceOverview?.();window.openFinancePanel?.()}
 document.getElementById('open-finance').addEventListener('click',()=>{document.querySelector('.admin-menu').removeAttribute('open');showFinance()});
 document.getElementById('sidebar-finance')?.addEventListener('click',showFinance);
+document.getElementById('sidebar-courier-payouts')?.addEventListener('click',()=>{
+ document.querySelectorAll('.sidebar-nav button').forEach(b=>b.classList.toggle('active',b.id==='sidebar-courier-payouts'));
+ window.openCourierPayouts?.();
+});
 
 /* Sol menü: aynı anda yalnızca seçilen yönetim bölümü gösterilir. */
 (function(){
