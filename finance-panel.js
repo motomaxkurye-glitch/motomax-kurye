@@ -57,6 +57,66 @@ async function loadCourierPayout(){
  list.innerHTML='<p class="finance-help">Seçilen hafta: '+rangeLabel+'</p>'+(rows.length?'<div class="collection-table-wrap"><table class="collection-table"><thead><tr><th>Sipariş</th><th>Müşteri</th><th>Mesafe</th><th>Hakediş</th><th>Teslim tarihi</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>#MX-'+esc(o.order_number)+'</td><td>'+esc(o.customer_name||'—')+'</td><td>'+(o.delivery_distance_km==null?'—':Number(o.delivery_distance_km).toFixed(2)+' km')+'</td><td>'+money(o.courier_payout??o.courier_fee)+'</td><td>'+new Date(o.delivered_at||o.updated_at).toLocaleString('tr-TR')+'</td></tr>').join('')+'</tbody></table></div>':'<p>Seçilen hafta bu kuryeye ait teslim edilmiş sipariş bulunmuyor.</p>');
 }
 
+
+async function loadBusinessAccountOptions(){
+ const select=document.getElementById('business-account-select');
+ const current=select.value;
+ const {data,error}=await client.from('businesses').select('id,business_name').order('business_name');
+ if(error)throw error;
+ select.innerHTML='<option value="">İşletme seçin</option>'+(data||[]).map(b=>'<option value="'+esc(b.id)+'">'+esc(b.business_name||'İsimsiz işletme')+'</option>').join('');
+ if((data||[]).some(b=>b.id===current))select.value=current;
+}
+async function loadBusinessAccount(){
+ const businessId=document.getElementById('business-account-select').value;
+ const history=document.getElementById('business-account-history');
+ if(!businessId){history.innerHTML='<p>Cari hesabını görüntülemek için işletme seçin.</p>';['business-account-charges','business-account-payments','business-account-balance'].forEach(id=>document.getElementById(id).textContent=money(0));return}
+ const fromValue=document.getElementById('business-account-from').value;
+ const toValue=document.getElementById('business-account-to').value;
+ let query=client.from('business_account_transactions').select('id,order_id,entry_type,description,amount,occurred_at').eq('business_id',businessId).order('occurred_at',{ascending:false}).limit(3000);
+ if(fromValue)query=query.gte('occurred_at',new Date(fromValue+'T00:00:00').toISOString());
+ if(toValue){const end=new Date(toValue+'T00:00:00');end.setDate(end.getDate()+1);query=query.lt('occurred_at',end.toISOString())}
+ history.textContent='Cari hareketler yükleniyor…';
+ const {data,error}=await query;if(error)throw error;
+ const rows=data||[];
+ const charges=rows.filter(x=>x.entry_type==='charge').reduce((s,x)=>s+Number(x.amount||0),0);
+ const payments=rows.filter(x=>x.entry_type==='payment').reduce((s,x)=>s+Number(x.amount||0),0);
+ document.getElementById('business-account-charges').textContent=money(charges);
+ document.getElementById('business-account-payments').textContent=money(payments);
+ document.getElementById('business-account-balance').textContent=money(charges-payments);
+ history.innerHTML=rows.length?'<div class="collection-table-wrap"><table class="collection-table"><thead><tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th>Tutar</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+new Date(x.occurred_at).toLocaleString('tr-TR')+'</td><td>'+(x.entry_type==='charge'?'Borç':'Tahsilat')+'</td><td>'+esc(x.description||'—')+'</td><td>'+(x.entry_type==='charge'?'+':'−')+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<p>Seçilen tarih aralığında cari hareket bulunmuyor.</p>';
+}
+async function openBusinessAccounts(){
+ const panel=document.getElementById('finance-overlay');panel.hidden=false;document.body.classList.add('finance-open');
+ const inner=panel.querySelector('.finance-overlay-inner');
+ inner.querySelectorAll(':scope > .collection-summary,:scope > .admin-card').forEach(el=>{el.hidden=el.id!=='business-accounts-section'});
+ const today=new Date().toISOString().slice(0,10);
+ const dateInput=document.getElementById('business-payment-date');if(!dateInput.value)dateInput.value=today;
+ try{await loadBusinessAccountOptions();await loadBusinessAccount()}catch(e){notify('İşletme cari hesapları yüklenemedi: '+e.message)}
+}
+const paymentForm=document.getElementById('business-payment-form');
+paymentForm?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const businessId=document.getElementById('business-account-select').value;
+ const amount=Number(document.getElementById('business-payment-amount').value);
+ const dateValue=document.getElementById('business-payment-date').value;
+ const note=document.getElementById('business-payment-note').value.trim();
+ const status=document.getElementById('business-payment-status');
+ if(!businessId){status.textContent='Önce işletme seçin.';return}
+ if(!Number.isFinite(amount)||amount<=0||!dateValue){status.textContent='Tahsilat tutarı ve tarihini kontrol edin.';return}
+ const button=paymentForm.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Kaydediliyor…';status.textContent='Tahsilat kaydediliyor…';
+ try{
+  const {error}=await client.rpc('admin_record_business_payment',{p_business_id:businessId,p_amount:amount,p_note:note,p_paid_at:new Date(dateValue+'T12:00:00').toISOString()});
+  if(error)throw error;
+  paymentForm.reset();document.getElementById('business-payment-date').value=new Date().toISOString().slice(0,10);
+  status.textContent='Tahsilat başarıyla kaydedildi.';notify('İşletme tahsilatı kaydedildi.');await loadBusinessAccount();
+ }catch(error){status.textContent='Kaydedilemedi: '+(error?.message||String(error))+' — Supabase SQL dosyasını çalıştırdığınızdan emin olun.';notify(status.textContent)}
+ finally{button.disabled=false;button.textContent='Tahsilatı kaydet'}
+});
+document.getElementById('business-account-select').addEventListener('change',()=>loadBusinessAccount().catch(e=>notify(e.message)));
+document.getElementById('business-account-from').addEventListener('change',()=>loadBusinessAccount().catch(e=>notify(e.message)));
+document.getElementById('business-account-to').addEventListener('change',()=>loadBusinessAccount().catch(e=>notify(e.message)));
+document.getElementById('refresh-business-accounts').addEventListener('click',()=>loadBusinessAccountOptions().then(loadBusinessAccount).then(()=>notify('Cari hesaplar yenilendi.')).catch(e=>notify(e.message)));
+
 const pricingForm=document.getElementById('pricing-form');
 const pricingStatus=document.getElementById('pricing-status');
 pricingForm?.addEventListener('submit',async e=>{
@@ -96,12 +156,13 @@ document.getElementById('refresh-courier-payouts').addEventListener('click',()=>
 document.getElementById('refresh-collections').addEventListener('click',()=>Promise.all([loadCollections(),loadAccounting()]).then(()=>notify('Tahsilatlar güncellendi.')).catch(e=>notify(e.message)));
 
 window.openFinancePanel=async function(){const panel=document.getElementById('finance-overlay');panel.hidden=false;document.body.classList.add('finance-open');try{await Promise.all([loadCollections(),loadAccounting(),loadCourierOptions()])}catch(e){notify('Muhasebe yüklenemedi: '+e.message)}};
+window.openBusinessAccounts=openBusinessAccounts;
 window.openCourierPayouts=async function(){
  const dateInput=document.getElementById('payout-date');if(!dateInput.value){const now=new Date();dateInput.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')}
  const panel=document.getElementById('finance-overlay');
  panel.hidden=false;document.body.classList.add('finance-open');
  const inner=panel.querySelector('.finance-overlay-inner');
- inner.querySelectorAll(':scope > .collection-summary,:scope > .admin-card').forEach(el=>{el.hidden=el.id!=='courier-payouts-section'});
+ inner.querySelectorAll(':scope > .collection-summary,:scope > .admin-card').forEach(el=>{el.hidden=el.id!=='courier-payouts-section'&&el.id!=='business-accounts-section'});
  try{await loadCourierOptions();await loadCourierPayout()}catch(e){notify('Kurye hakedişleri yüklenemedi: '+e.message)}
 };
 window.showFinanceOverview=function(){
