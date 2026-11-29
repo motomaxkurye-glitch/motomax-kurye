@@ -55,3 +55,31 @@ body{background:#090a0e!important;color:#f5f5f7!important}
 .admin-shell .finance-overlay .collection-summary b{color:#fff!important}
 .business-shell #courier-map,.business-shell #delivery-picker-map,.admin-shell #courier-map{border:1px solid #454852!important}
 @media(max-width:520px){.business-shell,.admin-shell{width:min(100% - 22px,760px)}.business-shell .business-card,.admin-shell .admin-card{border-radius:17px!important}.business-shell .business-hero{padding:22px}}
+
+
+/* MotoMAX ortak işletme paneli düzeni */
+.business-sidebar{position:fixed;z-index:40;left:0;top:0;bottom:0;width:244px;padding:25px 16px;background:#111217;border-right:1px solid #30313a;display:flex;flex-direction:column}
+.business-side-brand{display:flex;align-items:center;gap:11px;padding:2px 8px 28px;text-decoration:none;color:#fff}
+.business-side-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#ff3b47,#a90d1a);font-size:22px;font-weight:900;color:#fff}
+.business-side-brand b{display:block;font-size:19px}.business-side-brand b span{color:#ff4b57}.business-side-brand small{display:block;margin-top:3px;color:#989aa4;font-size:8px;letter-spacing:1.5px}
+.business-side-label{padding:0 12px 10px;color:#777a86;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.business-sidebar nav{display:grid;gap:7px}
+.business-sidebar nav a{display:flex;align-items:center;gap:12px;min-height:47px;padding:0 13px;border:1px solid #30333d;border-radius:12px;background:#1b1d24;color:#d8d9df;text-decoration:none;font-size:17px;font-weight:800}
+.business-sidebar nav a span{font-size:12px}
+.business-sidebar nav a:first-child,.business-sidebar nav a:hover{background:linear-gradient(110deg,#e82936,#a90d1a);border-color:#ff4652;color:#fff}
+.business-side-foot{margin-top:auto;padding:15px 9px;border-top:1px solid #30313a;color:#a6a8b2;font-size:10px}
+.business-side-foot span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35d18a;margin-right:8px}
+.business-shell{width:min(100% - 32px,900px);margin:0 24px 0 268px;padding:25px 0 35px}
+.business-shell .business-header{position:sticky;top:0;z-index:20;padding:10px 0 16px;background:#090a0eeb;backdrop-filter:blur(14px)}
+.business-shell .business-hero{min-height:165px;display:flex;flex-direction:column;justify-content:center}
+.business-shell .business-card{padding:24px;border-radius:18px}
+.business-shell section[id]{scroll-margin-top:90px}
+@media(max-width:850px){
+ .business-sidebar{position:relative;left:auto;top:auto;bottom:auto;width:auto;padding:12px 14px;border-right:0;border-bottom:1px solid #30313a}
+ .business-side-brand{padding:2px 5px 12px}.business-side-label,.business-side-foot{display:none}
+ .business-sidebar nav{display:flex;overflow-x:auto;gap:7px;padding-bottom:3px}
+ .business-sidebar nav a{flex:0 0 auto;min-height:38px;padding:0 11px}
+ .business-shell{width:min(100% - 28px,900px);margin:0 auto;padding-top:10px}
+ .business-shell .business-header{position:relative}
+}
+@media(max-width:520px){.business-sidebar{padding:10px}.business-shell .business-card{padding:16px}.business-shell .business-hero{padding:22px}}
