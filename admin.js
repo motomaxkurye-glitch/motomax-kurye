@@ -89,3 +89,35 @@ document.getElementById('refresh').addEventListener('click',()=>load().then(()=>
 document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
 (async()=>{try{const s=await guard();if(s){await Promise.all([load(),loadDispatch(),loadPresence(),loadBreakRequests()]);client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load().catch(e=>notify(e.message))) .on('postgres_changes',{event:'*',schema:'public',table:'courier_presence'},()=>loadPresence().catch(e=>notify(e.message))).on('postgres_changes',{event:'*',schema:'public',table:'courier_break_requests'},()=>loadBreakRequests().catch(e=>notify(e.message))).subscribe();setInterval(()=>{loadPresence().catch(()=>{});loadBreakRequests().catch(()=>{})},30000)}}catch(e){notify('Veriler yüklenemedi: '+e.message)}})();
 document.getElementById('open-finance').addEventListener('click',()=>{document.querySelector('.admin-menu').removeAttribute('open');window.openFinancePanel?.()});
+
+/* Sol menü: aynı anda yalnızca seçilen yönetim bölümü gösterilir. */
+(function(){
+ const nav=document.querySelector('.sidebar-nav');
+ const welcome=document.getElementById('overview');
+ const metrics=document.querySelector('.metric-grid');
+ const panels=['applications','dispatch','live-map','breaks','assignments','orders'].map(id=>document.getElementById(id)).filter(Boolean);
+ function showPanel(id){
+  const overview=id==='overview';
+  if(welcome)welcome.hidden=!overview;
+  if(metrics)metrics.hidden=!overview;
+  panels.forEach(panel=>{panel.hidden=panel.id!==id});
+  nav?.querySelectorAll('a[href^="#"]').forEach(link=>{
+   const active=link.getAttribute('href')==='#'+id;
+   link.classList.toggle('active',active);
+   if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  });
+  if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);
+  if(id!=='overview')history.replaceState(null,'','#'+id);
+  else history.replaceState(null,'',location.pathname+location.search);
+ }
+ nav?.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link)return;
+  event.preventDefault();
+  const id=link.getAttribute('href').slice(1);
+  if(id==='overview'||panels.some(panel=>panel.id===id))showPanel(id);
+ });
+ const initial=location.hash.slice(1);
+ showPanel(panels.some(panel=>panel.id===initial)?initial:'overview');
+})();
+
