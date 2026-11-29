@@ -87,6 +87,18 @@ document.getElementById('refresh-courier-payouts').addEventListener('click',()=>
 document.getElementById('refresh-collections').addEventListener('click',()=>Promise.all([loadCollections(),loadAccounting()]).then(()=>notify('Tahsilatlar güncellendi.')).catch(e=>notify(e.message)));
 
 window.openFinancePanel=async function(){const panel=document.getElementById('finance-overlay');panel.hidden=false;document.body.classList.add('finance-open');try{await Promise.all([loadCollections(),loadAccounting(),loadCourierOptions()])}catch(e){notify('Muhasebe yüklenemedi: '+e.message)}};
+window.openCourierPayouts=async function(){
+ const panel=document.getElementById('finance-overlay');
+ panel.hidden=false;document.body.classList.add('finance-open');
+ const inner=panel.querySelector('.finance-overlay-inner');
+ inner.querySelectorAll(':scope > .collection-summary,:scope > .admin-card').forEach(el=>{el.hidden=el.id!=='courier-payouts-section'});
+ try{await loadCourierOptions();await loadCourierPayout()}catch(e){notify('Kurye hakedişleri yüklenemedi: '+e.message)}
+};
+window.showFinanceOverview=function(){
+ const panel=document.getElementById('finance-overlay');
+ const inner=panel.querySelector('.finance-overlay-inner');
+ inner.querySelectorAll(':scope > .collection-summary,:scope > .admin-card').forEach(el=>el.hidden=false);
+};
 document.getElementById('close-finance').addEventListener('click',()=>{document.getElementById('finance-overlay').hidden=true;document.body.classList.remove('finance-open')});
 
 })();
