@@ -7,6 +7,12 @@ alter table public.courier_presence
 drop policy if exists "courier_read_own_presence" on public.courier_presence;
 create policy "courier_read_own_presence" on public.courier_presence
 for select to authenticated using (courier_id=auth.uid() and public.current_role()='courier');
+
+-- Yöneticiler tüm kurye durumlarını listeleyebilir.
+drop policy if exists "admin_read_courier_presence" on public.courier_presence;
+create policy "admin_read_courier_presence" on public.courier_presence
+for select to authenticated using (public.current_role()='admin');
+
 grant select on public.courier_presence to authenticated;
 
 create or replace function public.courier_update_presence(
