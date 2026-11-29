@@ -2,6 +2,11 @@
 -- Supabase SQL Editor'de bir kez çalıştırın.
 
 alter table public.orders
+  add column if not exists pickup_latitude double precision,
+  add column if not exists pickup_longitude double precision,
+  add column if not exists delivery_latitude double precision,
+  add column if not exists delivery_longitude double precision,
+  add column if not exists courier_fee numeric(10,2) check (courier_fee is null or courier_fee >= 0),
   add column if not exists business_fee numeric(10,2) check (business_fee is null or business_fee >= 0),
   add column if not exists courier_payout numeric(10,2) check (courier_payout is null or courier_payout >= 0),
   add column if not exists delivery_distance_km numeric(10,2) check (delivery_distance_km is null or delivery_distance_km >= 0);
