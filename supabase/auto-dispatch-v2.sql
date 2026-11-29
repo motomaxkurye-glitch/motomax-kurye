@@ -55,3 +55,10 @@ create or replace function public.admin_retry_auto_dispatch() returns integer la
 revoke all on function public.admin_retry_auto_dispatch() from public,anon;
 grant execute on function public.admin_retry_auto_dispatch() to authenticated;
 do $body$ begin if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='courier_presence') then alter publication supabase_realtime add table public.courier_presence; end if; end; $body$;
+-- Kurye teslimatı tamamlayınca sırada bekleyen siparişleri tekrar dağıt.
+drop trigger if exists orders_auto_dispatch_after_delivery on public.orders;
+create trigger orders_auto_dispatch_after_delivery
+after update of status on public.orders
+for each row
+when (new.status='delivered' and old.status is distinct from new.status)
+execute function public.motomax_auto_dispatch_trigger();
