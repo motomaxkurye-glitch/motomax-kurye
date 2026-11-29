@@ -62,12 +62,11 @@ begin
     raise exception 'Onaylı kurye bulunamadı';
   end if;
   if p_online then
-    -- Yönetici kuryenin hesabını yeniden etkinleştirir.
-    -- Gerçek çevrimiçi durum için kurye uygulamasında GPS ile "Müsaitim" demelidir.
+    -- Yönetici kuryeyi doğrudan çevrimiçi yapabilir.
     insert into public.courier_presence(courier_id,is_online,updated_at,admin_blocked)
-    values(p_courier_id,false,now(),false)
+    values(p_courier_id,true,now(),false)
     on conflict(courier_id) do update
-    set admin_blocked=false,updated_at=now();
+    set is_online=true,admin_blocked=false,updated_at=now();
   else
     insert into public.courier_presence(courier_id,is_online,updated_at,admin_blocked)
     values(p_courier_id,false,now(),true)
