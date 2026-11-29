@@ -117,7 +117,7 @@ document.getElementById('courier-presence-list').addEventListener('click',async 
 document.getElementById('refresh-presence').addEventListener('click',()=>loadPresence().catch(e=>notify(e.message)));
 document.getElementById('refresh').addEventListener('click',()=>load().then(()=>notify('Panel güncellendi.')).catch(e=>notify(e.message)));
 document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
-(async()=>{try{const s=await guard();if(s){await Promise.all([load(),loadDispatch(),loadPresence(),loadBreakRequests()]);client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load().catch(e=>notify(e.message))) .on('postgres_changes',{event:'*',schema:'public',table:'courier_presence'},()=>loadPresence().catch(e=>notify(e.message))).on('postgres_changes',{event:'*',schema:'public',table:'courier_break_requests'},()=>loadBreakRequests().catch(e=>notify(e.message))).subscribe();setInterval(()=>{loadPresence().catch(()=>{});loadBreakRequests().catch(()=>{})},30000)}}catch(e){notify('Veriler yüklenemedi: '+e.message)}})();
+(async()=>{try{const s=await guard();if(s){await Promise.all([load(),loadDispatch(),loadPresence(),loadBreakRequests()]);client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load().catch(e=>notify(e.message))).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},payload=>{if(payload.new)window.MotoMAXNotifications?.order(payload.new,'admin')}).on('postgres_changes',{event:'INSERT',schema:'public',table:'profiles'},payload=>{const p=payload.new;if(p?.role==='courier'||p?.role==='business')window.MotoMAXNotifications?.show('Yeni başvuru', (p.role==='courier'?'Kurye':'İşletme')+' başvurusu yönetici onayı bekliyor.','motomax-profile-'+p.id)}).on('postgres_changes',{event:'*',schema:'public',table:'courier_presence'},()=>loadPresence().catch(e=>notify(e.message))).on('postgres_changes',{event:'*',schema:'public',table:'courier_break_requests'},()=>loadBreakRequests().catch(e=>notify(e.message))).subscribe();setInterval(()=>{loadPresence().catch(()=>{});loadBreakRequests().catch(()=>{})},30000)}}catch(e){notify('Veriler yüklenemedi: '+e.message)}})();
 function showFinance(){window.showFinanceOverview?.();window.openFinancePanel?.()}
 document.getElementById('open-finance').addEventListener('click',()=>{document.querySelector('.admin-menu').removeAttribute('open');showFinance()});
 document.getElementById('sidebar-finance')?.addEventListener('click',showFinance);
@@ -162,3 +162,5 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  showPanel(panels.some(panel=>panel.id===initial)?initial:'overview');
 })();
 
+
+document.getElementById('enable-admin-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enable(e.currentTarget));
