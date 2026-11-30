@@ -114,3 +114,7 @@
 .courier-payment-actions button{flex:1;border:0;border-radius:11px;padding:12px 9px;font-size:11px;font-weight:850}
 #courier-payment-cancel{background:#eef2f7;color:#536176}
 #courier-payment-confirm{background:#1769e8;color:white}
+
+/* Make the complete phone row a tap-to-dial link */
+.mx-order-card .mx-order-call-link{display:flex!important;align-items:center!important;gap:10px!important;width:100%;color:#087447!important;-webkit-text-fill-color:#087447!important;text-decoration:none!important;font-size:13px!important;font-weight:850!important}
+.mx-order-card .mx-order-call-link .mx-order-phone-icon{color:#087447!important;-webkit-text-fill-color:#087447!important}
