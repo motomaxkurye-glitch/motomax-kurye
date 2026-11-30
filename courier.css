@@ -347,10 +347,10 @@ body{background:#090a0e!important;color:#f7f7fa!important}
 /* exact mobile drawer layout inspired by supplied reference screenshot */
 .courier-side-drawer{position:fixed!important;inset:0 auto 0 0!important;width:min(88vw,420px)!important;height:100dvh!important;overflow-y:auto!important;padding:0!important;background:#fff!important;color:#24252a!important;border:0!important;border-radius:0!important;box-shadow:18px 0 45px #0003!important;z-index:1002!important;transform:translateX(-105%)!important;transition:transform .25s ease!important;display:flex!important;flex-direction:column!important}
 .courier-side-drawer.open{transform:translateX(0)!important}
-.drawer-reference-header{position:relative;padding:25px 22px 20px;background:#6040bb;color:#fff;min-height:370px}
+.drawer-reference-header{position:relative;padding:25px 22px 20px;background:#174ea6;color:#fff;min-height:370px}
 .drawer-close{position:absolute;right:12px;top:10px;width:35px;height:35px;border:0;border-radius:50%;background:#ffffff22;color:white;font-size:26px}
 .drawer-user{display:flex;align-items:center;gap:16px;padding-top:38px}
-.drawer-user-avatar{width:82px;height:82px;border-radius:50%;background:#ffcf00;color:#6040bb;display:grid;place-items:center;font-size:35px;flex:0 0 82px}
+.drawer-user-avatar{width:82px;height:82px;border-radius:50%;background:#ffcf00;color:#174ea6;display:grid;place-items:center;font-size:35px;flex:0 0 82px}
 .drawer-user-text b,.drawer-user-text span{display:block}.drawer-user-text b{font-size:22px;font-weight:900;color:white}.drawer-user-text span{font-size:16px;color:#fff;margin-top:5px}
 .drawer-active-card{margin-top:26px;padding:18px;background:#fff;border-radius:18px;color:#222;box-shadow:0 5px 18px #0001}
 .drawer-active-row{display:flex;align-items:center;gap:10px;min-height:34px}.drawer-status-dot{width:12px;height:12px;border-radius:50%;background:#48a65e}.drawer-active-row>b{font-size:19px}.drawer-switch-visual{margin-left:auto;width:60px;height:34px;border-radius:20px;background:#c5e4de;position:relative}.drawer-switch-visual:after{content:'';position:absolute;right:0;top:0;width:34px;height:34px;border-radius:50%;background:#008f80;box-shadow:0 2px 4px #0002}.drawer-availability{font-size:11px;color:#64706c;position:absolute;left:-9999px}
@@ -358,7 +358,7 @@ body{background:#090a0e!important;color:#f7f7fa!important}
 .drawer-reference-menu{padding:12px 0 0;background:#fff;display:flex;flex-direction:column;gap:0}
 .drawer-ref-item,.drawer-ref-item-details{width:100%;min-height:98px;padding:0 22px;display:flex;align-items:center;gap:22px;background:#fff;border:0;border-bottom:1px solid #f5f5f5;color:#24252a;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
 .drawer-ref-item b,.drawer-ref-item-details summary b{font-size:20px;font-weight:750;color:#24252a}
-.drawer-ref-icon{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#f7f6fa;color:#6040bb;font-size:28px;font-weight:700}
+.drawer-ref-icon{width:62px;height:62px;flex:0 0 62px;border-radius:50%;display:grid;place-items:center;background:#f7f6fa;color:#174ea6;font-size:28px;font-weight:700}
 .drawer-ref-item-details{display:block;padding:0;min-height:auto}
 .drawer-ref-item-details>summary{min-height:98px;display:flex;align-items:center;gap:22px;padding:0 22px;list-style:none;cursor:pointer}
 .drawer-ref-item-details>summary::-webkit-details-marker{display:none}
@@ -370,7 +370,7 @@ body{background:#090a0e!important;color:#f7f7fa!important}
 .drawer-ref-footer{margin-top:auto;padding:22px 18px 25px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:18px}
 .drawer-ref-footer button{width:min(80%,300px);height:72px;border:0;border-radius:16px;background:#fff0f0;color:#e04b45;font-size:20px;font-weight:900;cursor:pointer}
 .drawer-ref-footer small{font-size:15px;color:#929292}
-#courier-menu-open{background:#6040bb!important;border-radius:12px!important;color:white!important}
+#courier-menu-open{background:#174ea6!important;border-radius:12px!important;color:white!important}
 .courier-drawer-backdrop{position:fixed!important;inset:0!important;background:#0006!important;z-index:1001!important}
 @media(max-width:520px){.drawer-reference-header{padding:25px 22px 20px}.drawer-ref-item,.drawer-ref-item-details>summary{min-height:96px}.drawer-ref-item b,.drawer-ref-item-details summary b{font-size:19px}}
 
@@ -722,10 +722,10 @@ html body #availability-toggle{width:100%!important;min-height:44px!important;ma
 #courier-route-map{position:relative}#courier-map-my-location{position:absolute;z-index:800;right:14px;top:14px;width:40px;height:40px;border-radius:12px;border:1px solid #d4d7dc;background:#fff;color:#30343b;font-size:25px;font-weight:700;box-shadow:0 2px 8px #0003;cursor:pointer}.motomax-map-arrow-wrap{background:transparent!important;border:0!important}.motomax-map-arrow{width:24px;height:24px;filter:drop-shadow(0 1px 3px #3338);transform-origin:center}.motomax-map-arrow svg{width:24px;height:24px;fill:#2878f0;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
 
 /* MotoMAX reference-style order list */
-.orders-filter-strip{display:flex;align-items:center;gap:8px;padding:12px 0 16px;overflow-x:auto}.orders-filter{border:1px solid #e0e1e6;background:#f6f6f8;color:#64666d;border-radius:28px;padding:10px 15px;white-space:nowrap;font-weight:700}.orders-filter.active{background:#5b3bb9;color:#fff;border-color:#5b3bb9}.orders-filter-refresh{margin-left:auto;flex-shrink:0;border:0;border-radius:50%;width:44px;height:44px;background:#f0f1f4;color:#5b3bb9;font-size:25px}.mx-order-card{background:#fff;border:1px solid #ebedf1;border-radius:22px;padding:17px 16px;margin:12px 0 18px;box-shadow:0 5px 16px #1b24301a;border-left:5px solid #5b3bb9}.mx-order-onway{border-left-color:#ef4444}.mx-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.mx-order-merchant{display:flex;gap:9px;align-items:center;font-size:17px;color:#25272d;min-width:0}.mx-order-merchant b{overflow-wrap:anywhere}.mx-order-food-icon{color:#5b3bb9;font-size:20px}.mx-order-state{border-radius:22px;padding:9px 11px;color:white;font-size:12px;font-weight:800;white-space:nowrap;background:#5b3bb9}.mx-order-state.onway{background:#ef4444}.mx-order-meta{display:flex;align-items:center;gap:10px;margin:10px 0 0 28px;color:#8b8d95;font-size:13px}.mx-order-age{background:#fff0f2;color:#e54858;padding:4px 9px;border-radius:20px}.mx-order-divider{height:1px;background:#eceef1;margin:14px 0}.mx-order-detail{display:flex;align-items:flex-start;gap:10px;color:#55575e;font-size:15px;margin:10px 0;line-height:1.5}.mx-order-address{color:#74767d}.mx-order-person-icon,.mx-order-pin{color:#777;font-size:17px;flex-shrink:0}.mx-order-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mx-order-detail-btn{background:#f0edfa;color:#5b3bb9;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px}.mx-order-fee{text-align:right;margin-left:auto;display:flex;flex-direction:column;gap:3px;color:#73757d}.mx-order-fee b{color:#5b3bb9;font-size:18px}.mx-order-action{border-radius:12px;padding:11px 13px}.orders-footer-count{text-align:center;color:#6d6e76;font-size:13px;padding:12px}
+.orders-filter-strip{display:flex;align-items:center;gap:8px;padding:12px 0 16px;overflow-x:auto}.orders-filter{border:1px solid #e0e1e6;background:#f6f6f8;color:#64666d;border-radius:28px;padding:10px 15px;white-space:nowrap;font-weight:700}.orders-filter.active{background:#174ea6;color:#fff;border-color:#174ea6}.orders-filter-refresh{margin-left:auto;flex-shrink:0;border:0;border-radius:50%;width:44px;height:44px;background:#f0f1f4;color:#174ea6;font-size:25px}.mx-order-card{background:#fff;border:1px solid #ebedf1;border-radius:22px;padding:17px 16px;margin:12px 0 18px;box-shadow:0 5px 16px #1b24301a;border-left:5px solid #174ea6}.mx-order-onway{border-left-color:#ef4444}.mx-order-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.mx-order-merchant{display:flex;gap:9px;align-items:center;font-size:17px;color:#25272d;min-width:0}.mx-order-merchant b{overflow-wrap:anywhere}.mx-order-food-icon{color:#174ea6;font-size:20px}.mx-order-state{border-radius:22px;padding:9px 11px;color:white;font-size:12px;font-weight:800;white-space:nowrap;background:#174ea6}.mx-order-state.onway{background:#ef4444}.mx-order-meta{display:flex;align-items:center;gap:10px;margin:10px 0 0 28px;color:#8b8d95;font-size:13px}.mx-order-age{background:#fff0f2;color:#e54858;padding:4px 9px;border-radius:20px}.mx-order-divider{height:1px;background:#eceef1;margin:14px 0}.mx-order-detail{display:flex;align-items:flex-start;gap:10px;color:#55575e;font-size:15px;margin:10px 0;line-height:1.5}.mx-order-address{color:#74767d}.mx-order-person-icon,.mx-order-pin{color:#777;font-size:17px;flex-shrink:0}.mx-order-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mx-order-detail-btn{background:#f0edfa;color:#174ea6;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:15px}.mx-order-fee{text-align:right;margin-left:auto;display:flex;flex-direction:column;gap:3px;color:#73757d}.mx-order-fee b{color:#174ea6;font-size:18px}.mx-order-action{border-radius:12px;padding:11px 13px}.orders-footer-count{text-align:center;color:#6d6e76;font-size:13px;padding:12px}
 
 /* Screenshot-inspired courier drawer: purple header, clean menu, removed chief courier details */
-.courier-shell>.business-header #courier-menu-open{background:#6040bb!important;border-color:#6040bb!important;min-width:48px!important;width:48px!important;height:48px!important;padding:0!important;border-radius:13px!important;font-size:0!important;box-shadow:none!important}.courier-shell>.business-header #courier-menu-open span{font-size:27px!important;color:white!important}.courier-side-drawer{left:0!important;right:auto!important;width:min(400px,86vw)!important;padding:0!important;background:#fff!important;box-shadow:14px 0 35px #0004!important}.drawer-reference-header{background:#6040bb!important;min-height:355px!important;padding:25px 22px 20px!important}.drawer-user-avatar{background:#ffcf00!important;color:#6040bb!important;border:0!important}.drawer-user-text b{color:#fff!important}.drawer-user-text span{color:#fff!important}.drawer-active-card{background:white!important;color:#202126!important;border:0!important;box-shadow:none!important;padding:18px!important;margin-top:25px!important}.drawer-active-row>b{font-size:20px!important}.drawer-status-dot{background:#48a65e!important}.drawer-switch-visual{background:#c5e4de!important}.drawer-switch-visual:after{background:#008f80!important}.drawer-active-card #availability-toggle{width:100%;margin-top:10px;min-height:44px;font-size:15px}.drawer-reference-menu{background:#fff!important}.drawer-ref-item,.drawer-ref-item-details{background:white!important;color:#25252a!important;min-height:95px!important;border-bottom:1px solid #f4f4f4!important}.drawer-ref-icon{background:#f6f5fa!important;color:#6040bb!important}.drawer-ref-item b,.drawer-ref-item-details>summary b{font-size:19px!important;color:#25252a!important}.drawer-ref-item-details>summary{min-height:95px!important}.drawer-ref-footer{background:#fff!important}.drawer-ref-footer button{background:#fff0f0!important;color:#e04b45!important}.drawer-chief-card,#courier-daily-earnings-box,#courier-menu-four{display:none!important}
+.courier-shell>.business-header #courier-menu-open{background:#174ea6!important;border-color:#174ea6!important;min-width:48px!important;width:48px!important;height:48px!important;padding:0!important;border-radius:13px!important;font-size:0!important;box-shadow:none!important}.courier-shell>.business-header #courier-menu-open span{font-size:27px!important;color:white!important}.courier-side-drawer{left:0!important;right:auto!important;width:min(400px,86vw)!important;padding:0!important;background:#fff!important;box-shadow:14px 0 35px #0004!important}.drawer-reference-header{background:#174ea6!important;min-height:355px!important;padding:25px 22px 20px!important}.drawer-user-avatar{background:#ffcf00!important;color:#174ea6!important;border:0!important}.drawer-user-text b{color:#fff!important}.drawer-user-text span{color:#fff!important}.drawer-active-card{background:white!important;color:#202126!important;border:0!important;box-shadow:none!important;padding:18px!important;margin-top:25px!important}.drawer-active-row>b{font-size:20px!important}.drawer-status-dot{background:#48a65e!important}.drawer-switch-visual{background:#c5e4de!important}.drawer-switch-visual:after{background:#008f80!important}.drawer-active-card #availability-toggle{width:100%;margin-top:10px;min-height:44px;font-size:15px}.drawer-reference-menu{background:#fff!important}.drawer-ref-item,.drawer-ref-item-details{background:white!important;color:#25252a!important;min-height:95px!important;border-bottom:1px solid #f4f4f4!important}.drawer-ref-icon{background:#f6f5fa!important;color:#174ea6!important}.drawer-ref-item b,.drawer-ref-item-details>summary b{font-size:19px!important;color:#25252a!important}.drawer-ref-item-details>summary{min-height:95px!important}.drawer-ref-footer{background:#fff!important}.drawer-ref-footer button{background:#fff0f0!important;color:#e04b45!important}.drawer-chief-card,#courier-daily-earnings-box,#courier-menu-four{display:none!important}
 
 
 /* MotoMAX kurye paneli - yeniden kurulan açılır menü */
@@ -773,9 +773,9 @@ html body #availability-toggle{width:100%!important;min-height:44px!important;ma
    Functional IDs and existing Supabase hooks remain intact.
    ========================================================= */
 :root{
-  --mx-primary:#6040bb;
-  --mx-primary-dark:#43268f;
-  --mx-primary-soft:#f0ebff;
+  --mx-primary:#174ea6;
+  --mx-primary-dark:#123b75;
+  --mx-primary-soft:#eaf2ff;
   --mx-ink:#202033;
   --mx-muted:#85849a;
   --mx-line:#eceaf3;
@@ -794,8 +794,8 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 }
 .courier-brand{display:flex;align-items:center;gap:10px;margin-right:auto}
 .courier-brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
-  color:#fff;background:linear-gradient(145deg,#7859d5,#4b2b9e);font-size:21px;font-weight:950;
-  box-shadow:0 7px 18px #6040bb35}
+  color:#fff;background:linear-gradient(145deg,#2866bd,#123b75);font-size:21px;font-weight:950;
+  box-shadow:0 7px 18px #174ea635}
 .courier-brand-copy b,.courier-brand-copy small{display:block}
 .courier-brand-copy b{font-size:17px;line-height:1.1;letter-spacing:-.5px;color:#25223a}
 .courier-brand-copy small{font-size:9px;letter-spacing:1.6px;font-weight:850;color:#918ba7;margin-top:4px}
@@ -835,7 +835,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 .orders-filter{border:1px solid #ece9f3!important;background:#fff!important;color:#77748b!important;
   border-radius:11px!important;padding:9px 11px!important;font-size:11px!important;font-weight:800!important}
 .orders-filter.active{background:var(--mx-primary)!important;border-color:var(--mx-primary)!important;color:#fff!important;
-  box-shadow:0 4px 12px #6040bb25!important}
+  box-shadow:0 4px 12px #174ea625!important}
 .orders-filter-refresh{width:37px!important;height:37px!important;border-radius:11px!important;margin-left:auto!important;
   background:#f1edfa!important;color:var(--mx-primary)!important;font-size:22px!important}
 .mx-order-card,.task{
@@ -848,7 +848,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 .mx-order-merchant{font-size:14px!important;color:#28243a!important}
 .mx-order-food-icon{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
   border-radius:11px!important;background:var(--mx-primary-soft)!important;color:var(--mx-primary)!important}
-.mx-order-state{border-radius:9px!important;padding:7px 9px!important;background:#eee9ff!important;color:#6040bb!important;font-size:10px!important}
+.mx-order-state{border-radius:9px!important;padding:7px 9px!important;background:#eee9ff!important;color:#174ea6!important;font-size:10px!important}
 .mx-order-state.onway{background:#fff0f2!important;color:#d94c62!important}
 .mx-order-meta{margin:9px 0 0 43px!important;font-size:10px!important;color:#9692a4!important}
 .mx-order-age{background:#fff1f3!important;color:#d84e63!important}
@@ -862,8 +862,8 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 .mx-order-fee{font-size:10px!important}
 .mx-order-fee b{font-size:16px!important;color:var(--mx-primary)!important}
 .mx-order-action,.task-action{min-height:40px!important;padding:10px 13px!important;border:0!important;border-radius:11px!important;
-  background:linear-gradient(135deg,#7050cc,#4f2ca4)!important;color:#fff!important;font-size:11px!important;font-weight:900!important;
-  box-shadow:0 5px 12px #6040bb25!important}
+  background:linear-gradient(135deg,#1b5db3,#123b75)!important;color:#fff!important;font-size:11px!important;font-weight:900!important;
+  box-shadow:0 5px 12px #174ea625!important}
 .mx-order-action.secondary,.task-action.secondary{background:#e8f7f1!important;color:#13885f!important;box-shadow:none!important}
 .orders-footer-count{font-size:10px!important;color:#9a96a8!important}
 .empty-tasks{padding:26px 12px!important;border:1px dashed #ded8ed!important;border-radius:15px!important;
@@ -872,7 +872,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 .route-card #courier-route-map{height:300px!important;border-radius:17px!important;overflow:hidden!important;border:1px solid #e9e5f1!important}
 .route-message{font-size:11px!important;color:#858096!important}
 .route-navigation-start{min-height:46px!important;border:0!important;border-radius:12px!important;
-  background:linear-gradient(135deg,#7050cc,#4f2ca4)!important;box-shadow:0 5px 14px #6040bb25!important}
+  background:linear-gradient(135deg,#1b5db3,#123b75)!important;box-shadow:0 5px 14px #174ea625!important}
 #courier-map-my-location{border:1px solid #e8e4f0!important;border-radius:12px!important;color:var(--mx-primary)!important}
 .optimized-stop-list li{border:1px solid var(--mx-line)!important;border-radius:12px!important;background:#fff!important}
 .stop-number{background:var(--mx-primary)!important}
@@ -883,7 +883,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 .courier-side-drawer{width:min(380px,88vw)!important;background:#fbfaff!important;border:0!important;
   border-radius:0 22px 22px 0!important;box-shadow:18px 0 55px #17102b35!important}
 .drawer-reference-header{min-height:0!important;padding:22px 18px 18px!important;
-  background:linear-gradient(145deg,#7253ce 0%,#4b2a9b 100%)!important;color:#fff!important}
+  background:linear-gradient(145deg,#2464b7 0%,#123b75 100%)!important;color:#fff!important}
 .drawer-reference-header .drawer-close{width:34px!important;height:34px!important;border:1px solid #ffffff35!important;
   border-radius:11px!important;background:#ffffff18!important;color:#fff!important}
 .drawer-user{padding:25px 4px 17px!important;gap:12px!important}
@@ -899,7 +899,7 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
 .drawer-switch-visual.drawer-switch-on{background:#1ba978!important}
 .drawer-gps-detail{color:#8c8799!important}
 .drawer-active-card #availability-toggle{min-height:42px!important;border-radius:10px!important;
-  background:linear-gradient(135deg,#7050cc,#4f2ca4)!important;box-shadow:none!important}
+  background:linear-gradient(135deg,#1b5db3,#123b75)!important;box-shadow:none!important}
 .drawer-reference-menu{padding:14px 12px 18px!important;gap:8px!important;background:#fbfaff!important}
 .drawer-ref-item,.drawer-ref-item-details{min-height:58px!important;border:1px solid #eeeaf5!important;
   border-radius:13px!important;background:#fff!important;box-shadow:0 3px 10px #2c214008!important;color:#302b40!important}
