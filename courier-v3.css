@@ -125,3 +125,23 @@
 #panel-maps #courier-route-map{display:block!important;position:relative!important;width:100%!important;height:360px!important;min-height:360px!important;z-index:1!important;background:#e8eef6!important}
 #panel-maps .leaflet-container{width:100%!important;height:100%!important;min-height:360px!important;background:#e8eef6!important;z-index:1!important}
 #panel-maps .leaflet-pane,#panel-maps .leaflet-top,#panel-maps .leaflet-bottom{z-index:400}
+
+/* Restore live courier direction arrow marker on the route map */
+.motomax-map-arrow-wrap{
+  background:transparent!important;
+  border:0!important;
+}
+.motomax-map-arrow{
+  width:30px!important;height:30px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  border:2px solid #1769e8!important;
+  box-shadow:0 2px 10px #102b4d55!important;
+  transform-origin:50% 50%!important;
+}
+.motomax-map-arrow svg{
+  display:block!important;width:21px!important;height:21px!important;
+  fill:#1769e8!important;stroke:#fff!important;stroke-width:.6px!important;
+  overflow:visible!important;
+}
