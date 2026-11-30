@@ -118,3 +118,10 @@
 /* Make the complete phone row a tap-to-dial link */
 .mx-order-card .mx-order-call-link{display:flex!important;align-items:center!important;gap:10px!important;width:100%;color:#087447!important;-webkit-text-fill-color:#087447!important;text-decoration:none!important;font-size:13px!important;font-weight:850!important}
 .mx-order-card .mx-order-call-link .mx-order-phone-icon{color:#087447!important;-webkit-text-fill-color:#087447!important}
+
+/* Map visibility and reliable dimensions after switching tabs */
+#panel-maps.active{display:block!important;visibility:visible!important}
+#panel-maps .map-frame{display:block!important;position:relative!important;width:100%!important;min-height:360px!important;height:360px!important;visibility:visible!important;overflow:hidden!important}
+#panel-maps #courier-route-map{display:block!important;position:relative!important;width:100%!important;height:360px!important;min-height:360px!important;z-index:1!important;background:#e8eef6!important}
+#panel-maps .leaflet-container{width:100%!important;height:100%!important;min-height:360px!important;background:#e8eef6!important;z-index:1!important}
+#panel-maps .leaflet-pane,#panel-maps .leaflet-top,#panel-maps .leaflet-bottom{z-index:400}
