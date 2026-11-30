@@ -29,3 +29,31 @@
 .mx-order-card .mx-order-phone a{color:#087447!important;font-size:13px;font-weight:850;text-decoration:none;letter-spacing:.15px}
 .mx-order-card .mx-order-phone a:active{text-decoration:underline}
 @media(max-width:560px){.mx-order-card .mx-order-detail{font-size:13px}.mx-order-card .mx-order-address>span:last-child,.mx-order-card .mx-order-phone a{font-size:13px}}
+
+/* Sipariş açıklaması — yüksek kontrast ve kolay okunurluk */
+.mx-order-card .mx-order-description,
+.mx-order-card .mx-order-description *,
+.mx-order-card .mx-order-note,
+.mx-order-card .mx-order-note *,
+.mx-order-card .mx-order-package,
+.mx-order-card .mx-order-package *{
+  color:#14243b!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#14243b!important;
+  font-size:13px!important;
+  font-weight:750!important;
+  line-height:1.6!important;
+}
+.mx-order-card .mx-order-description,
+.mx-order-card .mx-order-note,
+.mx-order-card .mx-order-package{
+  display:block!important;
+  padding:11px 12px!important;
+  margin:10px 0!important;
+  background:#eaf2ff!important;
+  border:1px solid #cbdcf5!important;
+  border-left:4px solid #1769e8!important;
+  border-radius:11px!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+}
