@@ -57,3 +57,31 @@
   overflow-wrap:anywhere!important;
   word-break:break-word!important;
 }
+
+/* Müşteri adı: adres ve telefon ile aynı yüksek kontrast */
+.mx-order-card .mx-order-customer{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  padding:10px 12px!important;
+  margin:10px 0!important;
+  background:#eaf2ff!important;
+  border:1px solid #cbdcf5!important;
+  border-left:4px solid #1769e8!important;
+  border-radius:11px!important;
+}
+.mx-order-card .mx-order-customer,
+.mx-order-card .mx-order-customer span{
+  color:#14243b!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#14243b!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  line-height:1.55!important;
+}
+.mx-order-card .mx-order-customer .mx-order-person-icon{
+  color:#155fc8!important;
+  -webkit-text-fill-color:#155fc8!important;
+  flex:0 0 18px!important;
+  font-size:15px!important;
+}
