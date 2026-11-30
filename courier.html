@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f3f6fb"><meta name="description" content="MotoMAX Kurye operasyon ve teslimat uygulaması">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="courier.css?v=full-redesign-1">
-<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=2">
+<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=3">
 <title>MotoMAX | Kurye Uygulaması</title>
 </head>
 <body>
@@ -97,7 +97,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=courier-v3-rebuild-1"></script>
+<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=courier-v3-contact-2"></script>
 <script>
 (()=>{const n=document.getElementById('courier-greeting-name'),name=document.getElementById('courier-name');const sync=()=>{if(n&&name)n.textContent=name.textContent.trim()||'Kurye'};new MutationObserver(sync).observe(name,{childList:true,subtree:true,characterData:true});sync();const date=document.getElementById('courier-today-label');if(date)date.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});document.getElementById('courier-open-status')?.addEventListener('click',()=>document.getElementById('courier-menu-open')?.click());document.querySelectorAll('[data-open-drawer]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('courier-menu-open')?.click();setTimeout(()=>{const d=document.getElementById(b.dataset.openDrawer);if(d)d.open=true},80)}));})();
 </script>
