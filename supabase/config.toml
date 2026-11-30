@@ -1,2 +1,5 @@
 [functions.push-notify]
 verify_jwt = false
+
+[functions.yemeksepeti-webhook]
+verify_jwt = false
