@@ -97,3 +97,20 @@
  box-shadow:0 4px 10px #1769e82b;
 }
 .mx-order-card .mx-order-map-link:active{background:#104fb7!important}
+
+/* Order amount and payment type */
+.mx-order-fee{min-width:104px;padding:8px 10px;border-radius:11px;background:#f0f6ff;border:1px solid #d8e6fb;align-items:flex-start!important}
+.mx-order-fee small{color:#155fc8!important;font-size:10px!important;font-weight:900!important}
+.mx-order-fee b{color:#132b4b!important;font-size:15px!important;font-weight:950!important}
+.mx-order-fee em{font-style:normal;color:#75849a;font-size:8px;font-weight:750}
+.courier-payment-dialog{width:min(92vw,390px);padding:0;border:0;border-radius:19px;box-shadow:0 20px 70px #091a3555}
+.courier-payment-dialog::backdrop{background:#09142699;backdrop-filter:blur(3px)}
+.courier-payment-dialog form{padding:22px}
+.courier-payment-dialog h2{font-size:21px;margin:6px 0}
+.courier-payment-help{color:#718096;font-size:12px;line-height:1.5;margin:0 0 18px}
+.courier-payment-dialog label{display:block;font-size:11px;font-weight:850;margin-bottom:7px}
+.courier-payment-dialog select{width:100%;padding:13px;border:1px solid #dbe4f0;border-radius:11px;background:#f8fafd;color:#14243b;font-weight:800}
+.courier-payment-actions{display:flex;gap:9px;margin-top:18px}
+.courier-payment-actions button{flex:1;border:0;border-radius:11px;padding:12px 9px;font-size:11px;font-weight:850}
+#courier-payment-cancel{background:#eef2f7;color:#536176}
+#courier-payment-confirm{background:#1769e8;color:white}
