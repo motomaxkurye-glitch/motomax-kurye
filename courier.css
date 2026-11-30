@@ -726,3 +726,43 @@ html body #availability-toggle{width:100%!important;min-height:44px!important;ma
 
 /* Screenshot-inspired courier drawer: purple header, clean menu, removed chief courier details */
 .courier-shell>.business-header #courier-menu-open{background:#6040bb!important;border-color:#6040bb!important;min-width:48px!important;width:48px!important;height:48px!important;padding:0!important;border-radius:13px!important;font-size:0!important;box-shadow:none!important}.courier-shell>.business-header #courier-menu-open span{font-size:27px!important;color:white!important}.courier-side-drawer{left:0!important;right:auto!important;width:min(400px,86vw)!important;padding:0!important;background:#fff!important;box-shadow:14px 0 35px #0004!important}.drawer-reference-header{background:#6040bb!important;min-height:355px!important;padding:25px 22px 20px!important}.drawer-user-avatar{background:#ffcf00!important;color:#6040bb!important;border:0!important}.drawer-user-text b{color:#fff!important}.drawer-user-text span{color:#fff!important}.drawer-active-card{background:white!important;color:#202126!important;border:0!important;box-shadow:none!important;padding:18px!important;margin-top:25px!important}.drawer-active-row>b{font-size:20px!important}.drawer-status-dot{background:#48a65e!important}.drawer-switch-visual{background:#c5e4de!important}.drawer-switch-visual:after{background:#008f80!important}.drawer-active-card #availability-toggle{width:100%;margin-top:10px;min-height:44px;font-size:15px}.drawer-reference-menu{background:#fff!important}.drawer-ref-item,.drawer-ref-item-details{background:white!important;color:#25252a!important;min-height:95px!important;border-bottom:1px solid #f4f4f4!important}.drawer-ref-icon{background:#f6f5fa!important;color:#6040bb!important}.drawer-ref-item b,.drawer-ref-item-details>summary b{font-size:19px!important;color:#25252a!important}.drawer-ref-item-details>summary{min-height:95px!important}.drawer-ref-footer{background:#fff!important}.drawer-ref-footer button{background:#fff0f0!important;color:#e04b45!important}.drawer-chief-card,#courier-daily-earnings-box,#courier-menu-four{display:none!important}
+
+
+/* MotoMAX kurye paneli - yeniden kurulan açılır menü */
+.courier-side-drawer{position:fixed!important;inset:0 auto 0 0!important;width:min(390px,88vw)!important;height:100dvh!important;overflow-y:auto!important;z-index:1002!important;background:#f5f6f8!important;color:#252833!important;padding:0!important;border:0!important;border-radius:0 18px 18px 0!important;box-shadow:18px 0 48px #0004!important;transform:translateX(-110%)!important;transition:transform .26s ease!important}
+.courier-side-drawer.open{transform:translateX(0)!important}
+.drawer-reference-header{padding:24px 18px 18px!important;background:linear-gradient(145deg,#151923,#303644)!important;color:#fff!important}
+.drawer-reference-header .drawer-close{float:right;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff20;color:white;font-size:23px}
+.drawer-user{display:flex;align-items:center;gap:13px;padding:28px 4px 18px}
+.drawer-user-avatar{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#222;font-size:25px}
+.drawer-user-text b{font-size:19px;color:#fff}
+.drawer-active-card{padding:15px;border-radius:14px;background:#fff;color:#252833}
+.drawer-active-row{display:flex;align-items:center;gap:9px}
+.drawer-active-row>b{font-size:14px}
+.drawer-availability{margin-left:auto;font-size:12px;font-weight:800;color:#b92332}
+.drawer-gps-detail{display:block;margin-top:9px;color:#727784;font-size:11px}
+.drawer-switch-visual{width:35px;height:19px;border-radius:20px;background:#d9dce2;position:relative}
+.drawer-switch-visual:after{content:"";position:absolute;width:15px;height:15px;top:2px;left:2px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}
+.drawer-switch-visual.drawer-switch-on{background:#20a36a}
+.drawer-switch-visual.drawer-switch-on:after{left:18px}
+.drawer-active-card .task-action{margin-top:12px;width:100%;background:#c32636}
+.drawer-reference-menu{padding:13px 12px 18px;display:flex;flex-direction:column;gap:9px;background:#f5f6f8}
+.drawer-ref-item,.drawer-ref-item-details{display:block;width:100%;box-sizing:border-box;border:1px solid #e9eaf0!important;border-radius:13px!important;background:#fff!important;box-shadow:0 2px 7px #1418240b;overflow:hidden}
+.drawer-ref-item{min-height:59px;padding:0 16px;display:flex;align-items:center;gap:13px;text-align:left;color:#262a34}
+.drawer-ref-item b,.drawer-ref-item-details>summary b{font-size:14px;font-weight:800}
+.drawer-ref-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#f1f2f6;color:#c32636;font-size:18px}
+.drawer-ref-arrow{margin-left:auto;color:#8c909b;font-size:21px}
+.drawer-ref-item-details>summary{min-height:59px;box-sizing:border-box;display:flex;align-items:center;gap:13px;padding:10px 16px;list-style:none;cursor:pointer;color:#262a34}
+.drawer-ref-item-details>summary::-webkit-details-marker{display:none}
+.drawer-ref-item-details[open]>summary{border-bottom:1px solid #eceef2}
+.drawer-ref-item-details[open]>summary .drawer-ref-arrow{transform:rotate(180deg)}
+.drawer-ref-item-details>.reports-content,.drawer-ref-item-details>.break-content,.drawer-ref-item-details>.history-filters,.drawer-ref-item-details>#courier-history-list,.drawer-ref-item-details>#courier-history-summary,.drawer-ref-item-details>.package-count-inner{padding:12px}
+.drawer-ref-item-details .report-layer{margin:8px 0;border:1px solid #e9eaf0;border-radius:10px;overflow:hidden}
+.drawer-ref-item-details .report-layer>summary{padding:12px;font-size:12px;font-weight:700}
+.courier-package-counts .courier-menu-four-item{margin:7px 0;border:1px solid #eceef2;border-radius:10px;padding:10px}
+.drawer-ref-footer{padding:0 12px 22px;background:#f5f6f8}
+.drawer-ref-footer #logout{width:100%;min-height:52px;border:0;border-radius:12px;background:#fff0f1;color:#c32636;font-weight:850}
+.drawer-ref-footer small{display:block;text-align:center;margin-top:12px;color:#888d98}
+.courier-menu-open{width:44px;height:44px;padding:0!important;display:grid;place-items:center;border:0!important;border-radius:12px!important;background:#c32636!important;color:white!important;font-size:20px!important}
+.courier-drawer-backdrop{position:fixed;inset:0;background:#10131bcc;z-index:1001}
+@media(max-width:520px){.courier-side-drawer{width:min(88vw,370px)!important}}
