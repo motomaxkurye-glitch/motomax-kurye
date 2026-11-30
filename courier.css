@@ -714,3 +714,6 @@ html body #availability-toggle{width:100%!important;min-height:44px!important;ma
 .route-navigation-start{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:12px 0;padding:11px 16px;border:1px solid #ff5964;border-radius:12px;background:linear-gradient(110deg,#f02733,#b90e1b);color:#fff;text-decoration:none;text-align:center;font-size:13px;font-weight:850;box-shadow:0 5px 14px #e51e2a30}
 .route-navigation-start:active{transform:scale(.985)}
 .route-navigation-start[aria-disabled="true"]{opacity:.45;pointer-events:none;filter:grayscale(.5)}
+
+/* Geçmiş sipariş filtreleri */
+.history-filters{display:grid;grid-template-columns:1fr;gap:9px;padding:12px;background:#17191f;border:1px solid #343741;border-radius:12px;margin:10px 0}.history-filters label{font-size:12px;color:#c7c9d1;font-weight:700}.history-filters input,.history-filters select{min-height:42px;padding:9px;border:1px solid #41444e;border-radius:9px;background:#202229;color:#fff;font:inherit}.history-filters button{min-height:42px;border-radius:10px;font-weight:800}.history-filters .secondary{background:#262830;color:#e8e9ed;border:1px solid #41444e}.history-order time{display:block;margin-top:8px;color:#a9adb7;font-size:12px}
