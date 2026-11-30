@@ -85,3 +85,15 @@
   flex:0 0 18px!important;
   font-size:15px!important;
 }
+
+/* Teslimat adresi için tek dokunuşla haritaları aç */
+.mx-order-card .mx-order-map-link{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:7px;
+ margin:0 0 10px 29px;padding:9px 13px!important;
+ border:1px solid #1769e8!important;border-radius:10px!important;
+ background:#1769e8!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;text-decoration:none!important;
+ font-size:11px!important;font-weight:850!important;line-height:1.2!important;
+ box-shadow:0 4px 10px #1769e82b;
+}
+.mx-order-card .mx-order-map-link:active{background:#104fb7!important}
