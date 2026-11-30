@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f3f6fb"><meta name="description" content="MotoMAX Kurye operasyon ve teslimat uygulaması">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="courier.css?v=full-redesign-1">
-<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=6">
+<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=7">
 <title>MotoMAX | Kurye Uygulaması</title>
 </head>
 <body>
@@ -87,10 +87,11 @@
  <span id="assigned-count">0</span><span id="picked-count">0</span><span id="delivered-count">0</span>
  <span id="courier-menu-four"></span>
 </div>
+<dialog id="courier-payment-dialog" class="courier-payment-dialog"><form id="courier-payment-form"><p class="eyebrow">TESLİMAT ONAYI</p><h2>Ödeme türünü seç</h2><p class="courier-payment-help">Siparişi teslim etmeden önce müşterinin yaptığı ödemeyi işaretle.</p><label for="courier-final-payment">Ödeme yöntemi</label><select id="courier-final-payment" required><option value="cash">Nakit</option><option value="card">Kredi kartı</option></select><div class="courier-payment-actions"><button id="courier-payment-cancel" type="button">Vazgeç</button><button id="courier-payment-confirm" type="submit">Teslimatı tamamla</button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=business-pin-nav-2"></script>
+<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=payment-confirm-1"></script>
 <script>
 (()=>{const n=document.getElementById('courier-greeting-name'),name=document.getElementById('courier-name');const sync=()=>{if(n&&name)n.textContent=name.textContent.trim()||'Kurye'};new MutationObserver(sync).observe(name,{childList:true,subtree:true,characterData:true});sync();const date=document.getElementById('courier-today-label');if(date)date.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});document.getElementById('courier-open-status')?.addEventListener('click',()=>document.getElementById('courier-menu-open')?.click());document.querySelectorAll('[data-open-drawer]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('courier-menu-open')?.click();setTimeout(()=>{const d=document.getElementById(b.dataset.openDrawer);if(d)d.open=true},80)}));})();
 </script>
