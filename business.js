@@ -79,10 +79,28 @@ async function loadDashboardData(){
  }
 }
 document.getElementById('dashboard-map-refresh')?.addEventListener('click',()=>loadDashboardData());
+
+const businessSidebar=document.getElementById('business-sidebar');
+const businessMenuToggle=document.getElementById('business-menu-toggle');
+const businessMenuClose=document.getElementById('business-menu-close');
+const businessMenuBackdrop=document.getElementById('business-menu-backdrop');
+function setBusinessMenu(open){
+ businessSidebar?.classList.toggle('open',open);
+ businessMenuBackdrop?.classList.toggle('show',open);
+ businessMenuToggle?.setAttribute('aria-expanded',String(open));
+ businessMenuToggle?.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç');
+ businessMenuToggle.textContent=open?'☰':'☰';
+}
+businessMenuToggle?.addEventListener('click',()=>setBusinessMenu(!businessSidebar?.classList.contains('open')));
+businessMenuClose?.addEventListener('click',()=>setBusinessMenu(false));
+businessMenuBackdrop?.addEventListener('click',()=>setBusinessMenu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setBusinessMenu(false)});
+
 document.querySelector('.business-sidebar nav')?.addEventListener('click',e=>{
  const link=e.target.closest('[data-business-page]');
  if(!link)return;
  e.preventDefault();
+ setBusinessMenu(false);
  const page=link.dataset.businessPage;
  document.querySelectorAll('.business-sidebar nav a').forEach(a=>a.classList.toggle('active',a===link));
  document.querySelectorAll('.business-hero,#create-order,#my-orders,#integrations').forEach(section=>section.classList.toggle('page-visible',section.id===page));
