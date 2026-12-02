@@ -99,3 +99,48 @@ body{background:#090a0e!important;color:#f5f5f7!important}
 /* İşletme paneli entegrasyon merkezi */
 .integrations-card .integration-count{font-size:10px;font-weight:900;letter-spacing:1px;color:#ff6871;border:1px solid #71313a;background:#3a2025;padding:8px 10px;border-radius:20px;white-space:nowrap}.integration-intro{font-size:12px;line-height:1.7;color:#b8bac3!important;margin:0 0 18px}.integration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.integration-tile{position:relative;display:grid;grid-template-columns:42px 1fr auto;grid-template-rows:auto auto;align-items:center;gap:4px 11px;padding:14px;border:1px solid #393c46;border-radius:14px;background:#111217}.integration-logo{grid-row:1/3;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:950;font-size:19px;background:#25272f;color:#fff}.integration-logo.yemek{background:#e52d3c}.integration-logo.trendyol{background:#f27a1a}.integration-logo.getir{background:#5d35b5}.integration-logo.migros{background:#f28c20}.integration-logo.pos{font-size:12px;background:#26364d;color:#9ec6ff}.integration-copy b,.integration-copy small{display:block}.integration-copy b{font-size:12px;color:#fff}.integration-copy small{font-size:10px;color:#9295a0;margin-top:3px}.integration-request{grid-column:3;grid-row:1/2;border:1px solid #ff4652;border-radius:9px;padding:8px 10px;background:linear-gradient(135deg,#f02733,#b90e1b);color:white;font-size:10px;font-weight:850;cursor:pointer}.integration-request:disabled{opacity:.45;cursor:default}.integration-state{grid-column:2/4;grid-row:2;font-size:10px;color:#aeb1bb}.integration-state[data-status="connected"]{color:#72e0a9}.integration-state[data-status="reviewing"]{color:#ffc36b}.integration-state[data-status="rejected"]{color:#ff8b92}.integration-footnote{margin-top:15px;padding:12px;border-radius:10px;background:#202229;border:1px solid #393c46;color:#b8bac3;font-size:10px;line-height:1.6}.integration-requests{margin-top:17px}.integration-requests> b{display:block;color:#fff;font-size:12px;margin-bottom:8px}.integration-requests>p,.integration-error{color:#aeb1bb!important;font-size:11px}.integration-request-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #393c46;font-size:11px;color:#e5e5e9}.integration-request-row strong{color:#ff8b92;font-size:10px}.integration-request-row small{flex-basis:100%;color:#aeb1bb}.integration-request-row{flex-wrap:wrap}
 @media(max-width:620px){.integration-grid{grid-template-columns:1fr}.integration-tile{grid-template-columns:40px 1fr auto}.integration-request{padding:8px}.integrations-card .section-title{align-items:flex-start}}
+
+/* MotoMAX işletme ana sayfası: siparişler ve canlı harita yan yana */
+.business-shell{width:calc(100% - 292px);max-width:none;margin:0 24px 0 268px;padding:22px 0 35px}
+.business-dashboard{display:block;margin:8px 0 24px}
+.dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:8px 0 20px;padding:24px 28px;border:1px solid #49252b;border-radius:20px;background:linear-gradient(120deg,#17191f 0%,#2b1016 62%,#9e101d 100%);box-shadow:0 14px 34px #0005}
+.dashboard-heading h1{margin:3px 0 7px;color:#fff;font-size:29px;letter-spacing:-.8px}
+.dashboard-heading h1 span{color:#ff5964}
+.dashboard-heading p:last-child{margin:0;color:#c6c2c7;font-size:12px}
+.dashboard-live{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #70404a;border-radius:30px;background:#17191f;color:#f3dfe1;font-size:10px;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.dashboard-live i{width:8px;height:8px;border-radius:50%;background:#35d18a;box-shadow:0 0 0 4px #35d18a22}
+.business-dashboard-grid{display:grid;grid-template-columns:minmax(310px,.82fr) minmax(460px,1.45fr);gap:18px;align-items:stretch}
+.dashboard-orders,.dashboard-map-panel{min-width:0;min-height:590px;padding:20px;border:1px solid #343640;border-radius:19px;background:#17191f;box-shadow:0 10px 28px #0004}
+.dashboard-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.dashboard-panel-head small{display:block;margin-bottom:5px;color:#ff5964;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.dashboard-panel-head h2{margin:0;color:#fff;font-size:17px}
+#dashboard-order-count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 9px;border-radius:11px;background:#3a2025;color:#ff737c;font-weight:900}
+.dashboard-order-list{display:grid;gap:10px;max-height:690px;overflow:auto;padding-right:3px}
+.dashboard-order{padding:14px;border:1px solid #3b3e48;border-radius:13px;background:#202229}
+.dashboard-order-top,.dashboard-order-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dashboard-order-top b{color:#fff;font-size:12px}
+.dashboard-order-top span{padding:5px 8px;border-radius:20px;background:#252c3b;color:#a9c1ff;font-size:9px;font-weight:800;white-space:nowrap}
+.dashboard-order p{margin:9px 0;color:#c5c6ce;font-size:11px;line-height:1.5}
+.dashboard-order-bottom{padding-top:9px;border-top:1px solid #3b3e48;color:#aeb1bb;font-size:10px}
+.dashboard-order-bottom strong{color:#fff;font-size:12px}
+.dashboard-order-bottom a{color:#ff6972;text-decoration:none;font-weight:800}
+.dashboard-empty{padding:25px 12px;text-align:center;color:#aeb1bb;font-size:12px;border:1px dashed #454852;border-radius:12px}
+.dashboard-map-panel{display:flex;flex-direction:column}
+.dashboard-map-legend{display:flex;gap:18px;margin:0 0 10px;color:#c4c5cc;font-size:10px}
+.dashboard-map-legend span{display:flex;align-items:center;gap:7px}
+.dashboard-map-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend-courier{background:#f02c3a;box-shadow:0 0 0 3px #f02c3a33}
+.legend-customer{background:#2f9cff;box-shadow:0 0 0 3px #2f9cff33}
+#business-dashboard-map{width:100%;height:500px;min-height:430px;flex:1;border:1px solid #454852;border-radius:14px;overflow:hidden;z-index:1}
+.dashboard-map-status{margin:10px 0 0;color:#a8abb5;font-size:10px}
+.dashboard-pin{width:30px;height:30px;display:grid;place-items:center;border:2px solid #fff;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);box-shadow:0 3px 12px #0008}
+.dashboard-pin span{transform:rotate(45deg);font-size:14px;color:#fff}
+.dashboard-pin.courier{background:#e51e2a}.dashboard-pin.customer{background:#1689e8}
+.business-sidebar nav a.active{background:linear-gradient(110deg,#e82936,#a90d1a);border-color:#ff4652;color:#fff}
+.business-shell .business-hero,.business-shell #create-order,.business-shell #my-orders,.business-shell #integrations{display:none}
+.business-shell .business-hero.page-visible,.business-shell #create-order.page-visible,.business-shell #my-orders.page-visible,.business-shell #integrations.page-visible{display:block}
+.business-shell #tracking-card{margin-top:16px}
+@media(max-width:1250px){.business-dashboard-grid{grid-template-columns:minmax(280px,.9fr) minmax(390px,1.2fr)}.dashboard-orders,.dashboard-map-panel{padding:16px}}
+@media(max-width:1000px){.business-shell{width:min(100% - 28px,900px);margin:0 auto}.business-dashboard-grid{grid-template-columns:1fr}.dashboard-orders{min-height:0}.dashboard-order-list{max-height:420px}#business-dashboard-map{height:430px}}
+@media(max-width:850px){.business-shell{width:min(100% - 28px,900px);margin:0 auto}.dashboard-heading{padding:20px}.dashboard-heading h1{font-size:25px}}
+@media(max-width:520px){.dashboard-heading{align-items:flex-start;flex-direction:column;padding:18px}.dashboard-heading h1{font-size:23px}.dashboard-orders,.dashboard-map-panel{padding:14px;min-height:0}#business-dashboard-map{height:340px;min-height:340px}.dashboard-panel-head h2{font-size:15px}}
