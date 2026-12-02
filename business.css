@@ -101,7 +101,7 @@ body{background:#090a0e!important;color:#f5f5f7!important}
 @media(max-width:620px){.integration-grid{grid-template-columns:1fr}.integration-tile{grid-template-columns:40px 1fr auto}.integration-request{padding:8px}.integrations-card .section-title{align-items:flex-start}}
 
 /* MotoMAX işletme ana sayfası: siparişler ve canlı harita yan yana */
-.business-shell{width:calc(100% - 292px);max-width:none;margin:0 24px 0 268px;padding:22px 0 35px}
+.business-shell{box-sizing:border-box;width:min(calc(100% - 292px),1480px);max-width:1480px;margin:0 auto 0 max(268px,calc(244px + (100vw - 244px - 1480px)/2));padding:22px 24px 35px}
 .business-dashboard{display:block;margin:8px 0 24px}
 .dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:8px 0 20px;padding:24px 28px;border:1px solid #49252b;border-radius:20px;background:linear-gradient(120deg,#17191f 0%,#2b1016 62%,#9e101d 100%);box-shadow:0 14px 34px #0005}
 .dashboard-heading h1{margin:3px 0 7px;color:#fff;font-size:29px;letter-spacing:-.8px}
@@ -144,3 +144,5 @@ body{background:#090a0e!important;color:#f5f5f7!important}
 @media(max-width:1000px){.business-shell{width:min(100% - 28px,900px);margin:0 auto}.business-dashboard-grid{grid-template-columns:1fr}.dashboard-orders{min-height:0}.dashboard-order-list{max-height:420px}#business-dashboard-map{height:430px}}
 @media(max-width:850px){.business-shell{width:min(100% - 28px,900px);margin:0 auto}.dashboard-heading{padding:20px}.dashboard-heading h1{font-size:25px}}
 @media(max-width:520px){.dashboard-heading{align-items:flex-start;flex-direction:column;padding:18px}.dashboard-heading h1{font-size:23px}.dashboard-orders,.dashboard-map-panel{padding:14px;min-height:0}#business-dashboard-map{height:340px;min-height:340px}.dashboard-panel-head h2{font-size:15px}}
+
+.business-dashboard[hidden]{display:none!important}
