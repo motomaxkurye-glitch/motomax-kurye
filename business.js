@@ -128,11 +128,11 @@ document.getElementById('close-tracking').addEventListener('click',async()=>{doc
 let customerLookupTimer=null;
 let lastCustomerLookup='';
 function normalizeCustomerPhone(value){
- let phone=String(value||'').replace(/\\D/g,'');
+ let phone=String(value||'').replace(/\D/g,'');
  if(phone.startsWith('0090'))phone=phone.slice(4);
  else if(phone.startsWith('90')&&phone.length===12)phone=phone.slice(2);
  if(phone.length===10&&phone.startsWith('5'))phone='0'+phone;
- return /^05\\d{9}$/.test(phone)?phone:null;
+ return /^05\d{9}$/.test(phone)?phone:null;
 }
 function setCustomerLocationHint(message,isError=false){
  const el=document.getElementById('customer-location-hint');
