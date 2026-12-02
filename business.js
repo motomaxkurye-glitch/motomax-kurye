@@ -120,7 +120,70 @@ document.getElementById('order-history').addEventListener('click',async e=>{cons
 document.getElementById('close-edit-order').addEventListener('click',()=>document.getElementById('edit-order-dialog').close());
 document.getElementById('edit-order-form').addEventListener('submit',async e=>{e.preventDefault();if(!editingOrderId)return;const phone=document.getElementById('edit-phone').value.replace(/\\D/g,'');if(!/^05\\d{9}$/.test(phone)){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin.');return}const price=Number(document.getElementById('edit-price').value);if(!Number.isFinite(price)||price<0){notify('Sipariş fiyatını kontrol edin.');return}const save=document.getElementById('save-edit-order');save.disabled=true;const {error}=await client.rpc('business_update_order',{p_order_id:editingOrderId,p_customer_name:document.getElementById('edit-customer').value.trim(),p_customer_phone:phone,p_delivery_address:document.getElementById('edit-address').value.trim(),p_package_description:document.getElementById('edit-description').value.trim()||null,p_order_price:price,p_payment_method:document.getElementById('edit-payment').value});save.disabled=false;if(error){notify('Sipariş güncellenemedi: '+error.message);return}document.getElementById('edit-order-dialog').close();editingOrderId=null;notify('Sipariş bilgileri güncellendi.');await loadOrders().catch(err=>notify(err.message));});
 document.getElementById('close-tracking').addEventListener('click',async()=>{document.getElementById('tracking-card').hidden=true;if(trackingChannel){await client.removeChannel(trackingChannel);trackingChannel=null}trackingCourierId=null;trackingOrderId=null});
-document.getElementById('order-form').addEventListener('submit',async e=>{e.preventDefault();if(!businessId)return;const form=e.currentTarget;const btn=e.submitter;if(btn?.disabled)return;let phone=document.getElementById('phone').value.replace(/\D/g,'');if(phone.startsWith('0090'))phone=phone.slice(4);else if(phone.startsWith('90')&&phone.length===12)phone=phone.slice(2);if(phone.length===10&&phone.startsWith('5'))phone='0'+phone;if(!/^05\d{9}$/.test(phone)){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin. Örnek: 05551234567');return}const pickupAddress=document.getElementById('pickup').value.trim();const orderPrice=Number(document.getElementById('order-price').value);if(!Number.isFinite(orderPrice)||orderPrice<0){notify('Sipariş fiyatını doğru girin.');return;}let pickupLatitude=null,pickupLongitude=null,deliveryLatitude=null,deliveryLongitude=null;const {data:dispatch,error:dispatchError}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(dispatchError){notify(dispatchError.message);return}async function geocode(address){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tr&q='+encodeURIComponent(address));const a=await r.json();return a.length?{lat:Number(a[0].lat),lng:Number(a[0].lon)}:null}try{const selectedLat=document.getElementById('delivery-latitude').value,selectedLng=document.getElementById('delivery-longitude').value;if(selectedLat&&selectedLng){deliveryLatitude=Number(selectedLat);deliveryLongitude=Number(selectedLng)}else{const dp=await geocode(document.getElementById('dropoff').value.trim());if(dp){deliveryLatitude=dp.lat;deliveryLongitude=dp.lng}}const pp=await geocode(pickupAddress);if(pp){pickupLatitude=pp.lat;pickupLongitude=pp.lng}if(dispatch.mode==='auto'&&!pp){notify('Otomatik atama için alış adresi haritada bulunamadı. Adresi mahalle, cadde ve ilçe ile ayrıntılı yazın.');return}}catch(err){if(dispatch.mode==='auto'){notify('Alış adresi haritada bulunamadı. Otomatik atama yapılamadı.');return}}const order={business_id:businessId,pickup_latitude:pickupLatitude,pickup_longitude:pickupLongitude,delivery_latitude:deliveryLatitude,delivery_longitude:deliveryLongitude,customer_name:document.getElementById('customer').value.trim(),customer_phone:phone,pickup_address:pickupAddress,delivery_address:document.getElementById('dropoff').value.trim(),package_description:document.getElementById('description').value.trim()||null,payment_type:document.getElementById('payment').value==='cash'?'cash_on_delivery':'customer_pays',payment_method:document.getElementById('payment').value,order_price:orderPrice};if(btn)btn.disabled=true;try{const {error}=await client.from('orders').insert(order);if(error){notify('Sipariş kaydedilemedi: '+error.message);return}form.reset();document.getElementById('pickup').value=pickupAddress;if(deliveryPickerMarker){deliveryPickerMap.removeLayer(deliveryPickerMarker);deliveryPickerMarker=null}document.getElementById('delivery-pin-status').textContent='Henüz haritadan konum seçilmedi.';notify('Siparişiniz kaydedildi. Yeni paketi hemen oluşturabilirsiniz.');try{await loadOrders()}catch(refreshError){notify('Sipariş kaydedildi ancak liste yenilenemedi. Yenile düğmesini kullanın.')}}catch(error){notify('İşlem sırasında hata: '+error.message)}finally{if(btn)btn.disabled=false}});
+
+let customerLookupTimer=null;
+let lastCustomerLookup='';
+function normalizeCustomerPhone(value){
+ let phone=String(value||'').replace(/\\D/g,'');
+ if(phone.startsWith('0090'))phone=phone.slice(4);
+ else if(phone.startsWith('90')&&phone.length===12)phone=phone.slice(2);
+ if(phone.length===10&&phone.startsWith('5'))phone='0'+phone;
+ return /^05\\d{9}$/.test(phone)?phone:null;
+}
+function setCustomerLocationHint(message,isError=false){
+ const el=document.getElementById('customer-location-hint');
+ if(el){el.textContent=message;el.classList.toggle('error',isError)}
+}
+async function lookupCustomerLocation(){
+ const phone=normalizeCustomerPhone(document.getElementById('phone').value);
+ if(!phone||!businessId||phone===lastCustomerLookup)return;
+ lastCustomerLookup=phone;
+ setCustomerLocationHint('Kayıtlı müşteri adresi aranıyor…');
+ const {data,error}=await client.from('business_customer_locations')
+  .select('delivery_address,delivery_latitude,delivery_longitude')
+  .eq('business_id',businessId).eq('customer_phone',phone).maybeSingle();
+ if(error){
+  lastCustomerLookup='';
+  setCustomerLocationHint('Kayıtlı adres özelliğini etkinleştirmek için Supabase SQL kurulumu gerekiyor.',true);
+  return;
+ }
+ if(!data){
+  setCustomerLocationHint('Bu numara için kayıtlı adres yok. İlk siparişte adresi ve konumu seçin.');
+  return;
+ }
+ document.getElementById('dropoff').value=data.delivery_address||'';
+ const lat=data.delivery_latitude,lng=data.delivery_longitude;
+ if(lat!==null&&lng!==null&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))){
+  document.getElementById('delivery-latitude').value=String(lat);
+  document.getElementById('delivery-longitude').value=String(lng);
+  if(deliveryPickerMap){
+   const point=[Number(lat),Number(lng)];
+   if(!deliveryPickerMarker)deliveryPickerMarker=L.marker(point).addTo(deliveryPickerMap);
+   else deliveryPickerMarker.setLatLng(point);
+   deliveryPickerMap.setView(point,16);
+  }
+  document.getElementById('delivery-pin-status').textContent='Kayıtlı müşteri konumu otomatik yüklendi.';
+  setCustomerLocationHint('Kayıtlı müşteri adresi ve harita konumu otomatik getirildi.');
+ }else{
+  setCustomerLocationHint('Kayıtlı adres getirildi. Harita konumu henüz kayıtlı değil.');
+ }
+}
+const customerPhoneInput=document.getElementById('phone');
+customerPhoneInput?.addEventListener('input',()=>{
+ const phone=normalizeCustomerPhone(customerPhoneInput.value);
+ if(!phone){lastCustomerLookup='';clearTimeout(customerLookupTimer);setCustomerLocationHint('Telefon numarasını tamamlayın; kayıtlı adres otomatik aranacak.');return}
+ clearTimeout(customerLookupTimer);
+ customerLookupTimer=setTimeout(()=>lookupCustomerLocation().catch(err=>{lastCustomerLookup='';setCustomerLocationHint('Adres aranamadı: '+err.message,true)}),450);
+});
+customerPhoneInput?.addEventListener('blur',()=>lookupCustomerLocation().catch(err=>{lastCustomerLookup='';setCustomerLocationHint('Adres aranamadı: '+err.message,true)}));
+
+document.getElementById('order-form').addEventListener('submit',async e=>{e.preventDefault();if(!businessId)return;const form=e.currentTarget;const btn=e.submitter;if(btn?.disabled)return;let phone=document.getElementById('phone').value.replace(/\D/g,'');if(phone.startsWith('0090'))phone=phone.slice(4);else if(phone.startsWith('90')&&phone.length===12)phone=phone.slice(2);if(phone.length===10&&phone.startsWith('5'))phone='0'+phone;if(!/^05\d{9}$/.test(phone)){notify('Telefon numarasını 05xxxxxxxxx biçiminde girin. Örnek: 05551234567');return}const pickupAddress=document.getElementById('pickup').value.trim();const orderPrice=Number(document.getElementById('order-price').value);if(!Number.isFinite(orderPrice)||orderPrice<0){notify('Sipariş fiyatını doğru girin.');return;}let pickupLatitude=null,pickupLongitude=null,deliveryLatitude=null,deliveryLongitude=null;const {data:dispatch,error:dispatchError}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(dispatchError){notify(dispatchError.message);return}async function geocode(address){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=tr&q='+encodeURIComponent(address));const a=await r.json();return a.length?{lat:Number(a[0].lat),lng:Number(a[0].lon)}:null}try{const selectedLat=document.getElementById('delivery-latitude').value,selectedLng=document.getElementById('delivery-longitude').value;if(selectedLat&&selectedLng){deliveryLatitude=Number(selectedLat);deliveryLongitude=Number(selectedLng)}else{const dp=await geocode(document.getElementById('dropoff').value.trim());if(dp){deliveryLatitude=dp.lat;deliveryLongitude=dp.lng}}const pp=await geocode(pickupAddress);if(pp){pickupLatitude=pp.lat;pickupLongitude=pp.lng}if(dispatch.mode==='auto'&&!pp){notify('Otomatik atama için alış adresi haritada bulunamadı. Adresi mahalle, cadde ve ilçe ile ayrıntılı yazın.');return}}catch(err){if(dispatch.mode==='auto'){notify('Alış adresi haritada bulunamadı. Otomatik atama yapılamadı.');return}}const order={business_id:businessId,pickup_latitude:pickupLatitude,pickup_longitude:pickupLongitude,delivery_latitude:deliveryLatitude,delivery_longitude:deliveryLongitude,customer_name:document.getElementById('customer').value.trim(),customer_phone:phone,pickup_address:pickupAddress,delivery_address:document.getElementById('dropoff').value.trim(),package_description:document.getElementById('description').value.trim()||null,payment_type:document.getElementById('payment').value==='cash'?'cash_on_delivery':'customer_pays',payment_method:document.getElementById('payment').value,order_price:orderPrice};if(btn)btn.disabled=true;try{const {error}=await client.from('orders').insert(order);if(error){notify('Sipariş kaydedilemedi: '+error.message);return}
+const {error:locationSaveError}=await client.from('business_customer_locations').upsert({
+ business_id:businessId,customer_phone:phone,delivery_address:order.delivery_address,
+ delivery_latitude:deliveryLatitude,delivery_longitude:deliveryLongitude,updated_at:new Date().toISOString()
+},{onConflict:'business_id,customer_phone'});
+if(locationSaveError)notify('Sipariş kaydedildi; müşteri konumu hafızaya alınamadı. Supabase SQL kurulumunu kontrol edin.');
+form.reset();lastCustomerLookup='';setCustomerLocationHint('Telefon numarası girildiğinde kayıtlı müşteri adresi otomatik aranır.');document.getElementById('pickup').value=pickupAddress;if(deliveryPickerMarker){deliveryPickerMap.removeLayer(deliveryPickerMarker);deliveryPickerMarker=null}document.getElementById('delivery-pin-status').textContent='Henüz haritadan konum seçilmedi.';notify('Siparişiniz kaydedildi. Yeni paketi hemen oluşturabilirsiniz.');try{await loadOrders()}catch(refreshError){notify('Sipariş kaydedildi ancak liste yenilenemedi. Yenile düğmesini kullanın.')}}catch(error){notify('İşlem sırasında hata: '+error.message)}finally{if(btn)btn.disabled=false}});
 document.getElementById('refresh').addEventListener('click',()=>loadOrders().catch(e=>notify(e.message)));
 document.getElementById('logout').addEventListener('click',async()=>{if(trackingChannel)await client.removeChannel(trackingChannel);await client.auth.signOut();location.href='index.html'});
 init().catch(e=>notify('Panel açılamadı: '+e.message));
