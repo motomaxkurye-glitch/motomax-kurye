@@ -15,7 +15,83 @@ const integrationNames={yemeksepeti:'Yemeksepeti',trendyol_yemek:'Trendyol Yemek
 const integrationStatuses={requested:'Talep alındı',reviewing:'İnceleniyor',connected:'Bağlandı',rejected:'Ek bilgi gerekli'};
 async function loadIntegrationRequests(){const {data,error}=await client.from('business_integration_requests').select('id,platform,status,created_at,admin_note').eq('business_id',businessId).order('created_at',{ascending:false});if(error){document.getElementById('integration-requests').innerHTML='<p class="integration-error">Entegrasyon modülünü etkinleştirmek için veritabanı kurulum SQL dosyası uygulanmalıdır.</p>';return}const latest={};(data||[]).forEach(x=>{if(!latest[x.platform])latest[x.platform]=x});Object.entries(integrationNames).forEach(([key])=>{const state=document.querySelector('[data-state="'+key+'"]');const btn=document.querySelector('[data-integration="'+key+'"]');const row=latest[key];if(row){state.textContent=integrationStatuses[row.status]||'Talep alındı';state.dataset.status=row.status;btn.disabled=row.status==='requested'||row.status==='reviewing'||row.status==='connected';btn.textContent=row.status==='connected'?'Etkin':btn.disabled?'Talep gönderildi':'Yeniden talep et'}else{state.textContent='Bağlı değil';btn.disabled=false;btn.textContent='Talep oluştur'}});const box=document.getElementById('integration-requests');box.innerHTML=Object.values(latest).length?'<b>Son entegrasyon talepleriniz</b>'+Object.values(latest).map(x=>'<div class="integration-request-row"><span>'+esc(integrationNames[x.platform]||x.platform)+'</span><strong>'+esc(integrationStatuses[x.status]||x.status)+'</strong>'+(x.admin_note?'<small>'+esc(x.admin_note)+'</small>':'')+'</div>').join(''):'<p>Henüz entegrasyon talebiniz yok.</p>'}
 document.getElementById('integrations')?.addEventListener('click',async e=>{const btn=e.target.closest('[data-integration]');if(!btn||btn.disabled)return;const platform=btn.dataset.integration;if(!confirm(integrationNames[platform]+' bağlantısı için MotoMAX ekibine talep gönderilsin mi?'))return;btn.disabled=true;btn.textContent='Gönderiliyor…';const {error}=await client.from('business_integration_requests').insert({business_id:businessId,platform,status:'requested'});if(error){notify(error.code==='23505'?'Bu platform için zaten açık bir talebiniz var.':'Talep gönderilemedi: '+error.message);btn.disabled=false;btn.textContent='Talep oluştur';return}notify('Entegrasyon talebiniz MotoMAX ekibine iletildi.');await loadIntegrationRequests()});
-async function init(){if(!client){location.href='index.html';return}const {data:{session}}=await client.auth.getSession();if(!session){location.href='index.html';return}const {data:p,error}=await client.from('profiles').select('full_name,role,status').eq('id',session.user.id).single();if(error){notify('Hesap bilgileri geçici olarak alınamadı. Sayfayı yenileyerek tekrar deneyin.');return}if(p.role!=='business'||p.status!=='approved'){await client.auth.signOut();location.href='index.html';return}document.getElementById('business-title').textContent=(p.full_name||'').split(' ')[0]+', siparişinizi oluşturun.';const {data:b,error:be}=await client.from('businesses').select('id,business_name,address').eq('profile_id',session.user.id).single();if(be)throw be;businessId=b.id;document.getElementById('pickup').value=b.address||'';document.getElementById('pickup').placeholder=b.business_name+' adresi';initDeliveryPickerMap();initDashboardMap();await loadOrders();client.channel('business-orders-'+businessId).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders',filter:'business_id=eq.'+businessId},payload=>{if(payload.new)window.MotoMAXNotifications?.order(payload.new,'business');loadOrders().catch(e=>notify(e.message))}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'business_id=eq.'+businessId},payload=>{if(payload.new&&payload.old?.status!==payload.new.status)window.MotoMAXNotifications?.order(payload.new,'business');loadOrders().catch(e=>notify(e.message))}).subscribe();}
+
+let dashboardMap=null;
+let dashboardMarkers=null;
+let dashboardCourierChannel=null;
+function initDashboardMap(){
+ const el=document.getElementById('business-dashboard-map');
+ if(!el||!window.L||dashboardMap)return;
+ dashboardMap=L.map(el).setView([37.887,41.132],13);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(dashboardMap);
+ dashboardMarkers=L.layerGroup().addTo(dashboardMap);
+ setTimeout(()=>dashboardMap.invalidateSize(),250);
+}
+function dashboardIcon(kind,label){
+ return L.divIcon({className:'',html:'<div class="dashboard-pin '+kind+'"><span>'+label+'</span></div>',iconSize:[30,30],iconAnchor:[15,30]});
+}
+async function loadDashboardData(){
+ const list=document.getElementById('dashboard-order-list');
+ const count=document.getElementById('dashboard-order-count');
+ const status=document.getElementById('dashboard-map-status');
+ if(!businessId||!list)return;
+ try{
+  let ordersResult=await client.from('orders').select('id,order_number,customer_name,delivery_address,created_at,courier_id,status,delivery_latitude,delivery_longitude').eq('business_id',businessId).eq('status','picked_up').order('created_at',{ascending:false}).limit(50);
+  let hasCoordinates=true;
+  if(ordersResult.error){
+   hasCoordinates=false;
+   ordersResult=await client.from('orders').select('id,order_number,customer_name,delivery_address,created_at,courier_id,status').eq('business_id',businessId).eq('status','picked_up').order('created_at',{ascending:false}).limit(50);
+  }
+  if(ordersResult.error)throw ordersResult.error;
+  const orders=ordersResult.data||[];
+  count.textContent=String(orders.length);
+  list.innerHTML=orders.length?orders.map(o=>'<article class="dashboard-order"><div class="dashboard-order-top"><b>#MX-'+esc(o.order_number)+' · '+esc(o.customer_name||'Müşteri')+'</b><span>Yolda</span></div><p>📍 '+esc(o.delivery_address||'Teslimat adresi belirtilmemiş')+'</p><div class="dashboard-order-bottom"><span>'+new Date(o.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</span><strong>Kurye teslim aldı</strong></div></article>').join(''):'<p class="dashboard-empty">Şu anda yolda olan siparişiniz bulunmuyor.</p>';
+  if(!dashboardMap||!dashboardMarkers)return;
+  dashboardMarkers.clearLayers();
+  const courierIds=[...new Set(orders.map(o=>o.courier_id).filter(Boolean))];
+  let locations=[];
+  if(orders.length){
+   const {data,error}=await client.from('courier_locations').select('courier_id,order_id,latitude,longitude,updated_at').in('order_id',orders.map(o=>o.id));
+   if(error)throw error;
+   locations=data||[];
+  }
+  const bounds=[];
+  locations.forEach(loc=>{
+   const point=[Number(loc.latitude),Number(loc.longitude)];
+   if(!Number.isFinite(point[0])||!Number.isFinite(point[1]))return;
+   L.marker(point,{icon:dashboardIcon('courier','🏍')}).bindPopup('MotoMAX kuryesi<br>Son güncelleme: '+new Date(loc.updated_at).toLocaleTimeString('tr-TR')).addTo(dashboardMarkers);
+   bounds.push(point);
+  });
+  if(hasCoordinates){
+   orders.forEach(o=>{
+    const lat=Number(o.delivery_latitude),lng=Number(o.delivery_longitude);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||!o.delivery_latitude||!o.delivery_longitude)return;
+    const point=[lat,lng];
+    L.marker(point,{icon:dashboardIcon('customer','⌖')}).bindPopup('Müşteri: '+esc(o.customer_name||'Müşteri')+'<br>'+esc(o.delivery_address||'')).addTo(dashboardMarkers);
+    bounds.push(point);
+   });
+  }
+  if(bounds.length){dashboardMap.fitBounds(bounds,{padding:[35,35],maxZoom:15});status.textContent='Haritada '+locations.length+' kurye konumu'+(hasCoordinates?' ve kayıtlı müşteri teslimat konumları gösteriliyor.':'. Müşteri koordinatları veritabanında bulunamadı.') }
+  else{dashboardMap.setView([37.887,41.132],13);status.textContent=orders.length?'Kurye konumu bekleniyor. Müşteri konumu için siparişte kayıtlı koordinat gerekli.':'Aktif teslimat olmadığı için haritada gösterilecek konum yok.'}
+ }catch(error){
+  list.innerHTML='<p class="dashboard-empty">Yoldaki siparişler yüklenemedi. '+esc(error.message)+'</p>';
+  status.textContent='Harita verileri alınamadı: '+error.message;
+ }
+}
+document.getElementById('dashboard-map-refresh')?.addEventListener('click',()=>loadDashboardData());
+document.querySelector('.business-sidebar nav')?.addEventListener('click',e=>{
+ const link=e.target.closest('[data-business-page]');
+ if(!link)return;
+ e.preventDefault();
+ const page=link.dataset.businessPage;
+ document.querySelectorAll('.business-sidebar nav a').forEach(a=>a.classList.toggle('active',a===link));
+ document.querySelectorAll('.business-hero,#create-order,#my-orders,#integrations').forEach(section=>section.classList.toggle('page-visible',section.id===page));
+ const dashboard=document.getElementById('dashboard');
+ if(dashboard)dashboard.hidden=page!=='dashboard';
+ if(page==='dashboard')setTimeout(()=>{dashboardMap?.invalidateSize();loadDashboardData()},100);
+});
+
+async function init(){if(!client){location.href='index.html';return}const {data:{session}}=await client.auth.getSession();if(!session){location.href='index.html';return}const {data:p,error}=await client.from('profiles').select('full_name,role,status').eq('id',session.user.id).single();if(error){notify('Hesap bilgileri geçici olarak alınamadı. Sayfayı yenileyerek tekrar deneyin.');return}if(p.role!=='business'||p.status!=='approved'){await client.auth.signOut();location.href='index.html';return}document.getElementById('business-title').textContent=(p.full_name||'').split(' ')[0]+', siparişinizi oluşturun.';const {data:b,error:be}=await client.from('businesses').select('id,business_name,address').eq('profile_id',session.user.id).single();if(be)throw be;businessId=b.id;document.getElementById('pickup').value=b.address||'';document.getElementById('pickup').placeholder=b.business_name+' adresi';initDeliveryPickerMap();initDashboardMap();await loadOrders();await loadDashboardData();client.channel('business-orders-'+businessId).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders',filter:'business_id=eq.'+businessId},payload=>{if(payload.new)window.MotoMAXNotifications?.order(payload.new,'business');loadOrders().catch(e=>notify(e.message));loadDashboardData()}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'business_id=eq.'+businessId},payload=>{if(payload.new&&payload.old?.status!==payload.new.status)window.MotoMAXNotifications?.order(payload.new,'business');loadOrders().catch(e=>notify(e.message));loadDashboardData()}).subscribe();dashboardCourierChannel=client.channel('business-dashboard-locations').on('postgres_changes',{event:'*',schema:'public',table:'courier_locations'},()=>loadDashboardData()).subscribe();}
 function initDeliveryPickerMap(){const el=document.getElementById('delivery-picker-map');if(!el||!window.L)return;deliveryPickerMap=L.map(el).setView([37.887,41.132],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(deliveryPickerMap);deliveryPickerMap.on('click',e=>{const {lat,lng}=e.latlng;document.getElementById('delivery-latitude').value=lat.toFixed(7);document.getElementById('delivery-longitude').value=lng.toFixed(7);if(!deliveryPickerMarker)deliveryPickerMarker=L.marker([lat,lng]).addTo(deliveryPickerMap);else deliveryPickerMarker.setLatLng([lat,lng]);document.getElementById('delivery-pin-status').textContent='Konum seçildi: '+lat.toFixed(5)+', '+lng.toFixed(5);});setTimeout(()=>deliveryPickerMap.invalidateSize(),200)}
 async function loadOrders(){const {data,error}=await client.from('orders').select('id,order_number,customer_name,customer_phone,delivery_address,package_description,order_price,payment_method,status,created_at,courier_id').eq('business_id',businessId).order('created_at',{ascending:false}).limit(50);if(error)throw error;document.getElementById('order-history').innerHTML=data.length?data.map(o=>'<div class="history-row"><div><b>#MX-'+o.order_number+' · '+esc(o.customer_name)+'</b><small>'+esc(o.delivery_address)+' · '+new Date(o.created_at).toLocaleString('tr-TR')+'</small></div><div class="history-actions"><span class="status">'+statusText(o.status)+'</span>'+(o.status==='picked_up'&&o.courier_id?'<button class="track-button" data-track-order="'+o.id+'" data-track-courier="'+o.courier_id+'">📍 Canlı takip</button>':'')+(o.status==='new'&&!o.courier_id?'<button class="order-edit-button" data-edit-order="'+o.id+'" data-customer="'+esc(o.customer_name||'')+'" data-phone="'+esc(o.customer_phone||'')+'" data-address="'+esc(o.delivery_address||'')+'" data-description="'+esc(o.package_description||'')+'" data-price="'+(o.order_price??'')+'" data-payment="'+esc(o.payment_method||'online')+'">Düzenle</button><button class="order-cancel-button" data-cancel-order="'+o.id+'">İptal et</button>':'')+'</div></div>').join(''):'<p>Henüz siparişiniz bulunmuyor.</p>'}
 function updateMap(lat,lng,updatedAt){const point=[lat,lng];if(!trackingMap){trackingMap=L.map('courier-map').setView(point,16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(trackingMap)}if(!trackingMarker)trackingMarker=L.marker(point).addTo(trackingMap).bindPopup('MotoMAX kuryesi');else trackingMarker.setLatLng(point);trackingMarker.openPopup();trackingMap.setView(point,16);document.getElementById('tracking-status').textContent='Son konum: '+new Date(updatedAt).toLocaleTimeString('tr-TR')}
