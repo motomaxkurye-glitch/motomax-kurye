@@ -25,7 +25,7 @@ async function load(){
  document.getElementById('pending-count').textContent=pending.length;document.getElementById('courier-count').textContent=couriers.length;document.getElementById('new-order-count').textContent=orders.filter(o=>o.status==='new').length;const waiting=orders.filter(o=>o.status==='new'&&!o.courier_id).length;const queue=document.getElementById('dispatch-queue-count');if(queue)queue.textContent=waiting;document.getElementById('delivered-count').textContent=orders.filter(o=>o.status==='delivered').length;
  document.getElementById('application-list').innerHTML=pending.length?pending.map(p=>'<article class="application"><div class="applicant-icon">'+(p.role==='courier'?'K':'İ')+'</div><div class="applicant-info"><b>'+esc(p.full_name)+'</b><span>'+(p.role==='courier'?'Kurye':'İşletme')+' · '+esc(p.phone)+'</span></div><div class="app-actions"><button class="approve" data-review="approved" data-id="'+p.id+'">Onayla</button><button class="reject" data-review="rejected" data-id="'+p.id+'">Reddet</button></div></article>').join(''):'<p>Bekleyen başvuru bulunmuyor.</p>';
  const fresh=orders.filter(o=>o.status==='new');document.getElementById('assignment-list').innerHTML=fresh.length?fresh.map(o=>'<article class="application"><div class="applicant-info"><b>#MX-'+o.order_number+' · '+esc(o.customer_name)+'</b><span>Alış: '+esc(o.pickup_address)+'</span><small>Teslimat: '+esc(o.delivery_address)+'</small></div><div class="app-actions"><select id="courier-'+o.id+'"><option value="">Kurye seçin</option>'+couriers.map(c=>'<option value="'+c.id+'">'+esc(c.full_name)+' · '+esc(c.phone)+'</option>').join('')+'</select><button class="approve" data-assign="'+o.id+'">Ata</button></div></article>').join(''):'<p>Kurye atanmayı bekleyen sipariş yok.</p>';
- document.getElementById('all-orders').innerHTML=orders.length?orders.map(o=>'<div class="order-row"><span class="order-number">#MX-'+o.order_number+'</span><span>'+esc(o.customer_name)+' · '+esc(o.delivery_address)+'</span><b class="status">'+statusText(o.status)+'</b></div>').join(''):'<p>Henüz sipariş bulunmuyor.</p>';
+ document.getElementById('all-orders').innerHTML=orders.slice(0,4).length?orders.slice(0,4).map(o=>'<div class="order-row"><span class="order-bike">🏍</span><span class="order-details"><b>#'+esc(o.order_number)+'</b><small>'+esc(o.delivery_address||o.customer_name||'Teslimat adresi yok')+'</small></span><time>'+new Date(o.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</time><b class="status status-'+esc(o.status)+'">'+statusText(o.status)+'</b></div>').join(''):'<p class="dashboard-empty-orders">Henüz sipariş bulunmuyor.</p>';
 }
 
 async function loadCourierShifts(){
@@ -174,14 +174,14 @@ async function loadPresence(){
   }).join(''):'<p>Onaylı kurye bulunmuyor.</p>';
   if(!hasAdminBlocked)box.insertAdjacentHTML('afterbegin','<p class="muted">Bilgi: admin_blocked alanı bulunamadı; liste uyumluluk modunda.</p>');
   if(!window.L)return;
-  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap)}
+  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(adminMap)}
   Object.values(presenceMarkers).forEach(m=>adminMap.removeLayer(m));presenceMarkers={};
   const pts=[];
   for(const c of rows){
    const state=statusOf(c);
    if(state!=='offline'&&c.latitude!=null&&c.longitude!=null){
     const p=names[c.courier_id]||{},isBreak=state==='break';
-    const courierIcon=L.divIcon({className:'courier-motorcycle-marker',html:'<div style="width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid '+(isBreak?'#2685d8':'#16a36a')+';box-shadow:0 2px 9px #0004;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1">🏍️</div>',iconSize:[40,40],iconAnchor:[20,20]});
+    const courierIcon=L.divIcon({className:'courier-motorcycle-marker',html:'<div style="width:40px;height:40px;border-radius:50%;background:#e50918;border:3px solid #fff;box-shadow:0 3px 12px #0009;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1">🏍️</div>',iconSize:[40,40],iconAnchor:[20,20]});
     const popup='<b>'+esc(p.full_name||'Kurye')+'</b><br>'+(isBreak?'☕ Molada':'🟢 Çevrimiçi')+'<br>Pil: '+(c.battery_percent==null?'bilinmiyor':'%'+c.battery_percent)+'<br>Son güncelleme: '+(c.updated_at?new Date(c.updated_at).toLocaleTimeString('tr-TR'):'—');
     const m=L.marker([c.latitude,c.longitude],{icon:courierIcon}).addTo(adminMap).bindPopup(popup);
     presenceMarkers[c.courier_id]=m;pts.push([c.latitude,c.longitude]);
@@ -279,4 +279,5 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
 
 
 document.getElementById('admin-sidebar-toggle')?.addEventListener('click',()=>document.body.classList.toggle('admin-sidebar-open'));
+document.getElementById('dashboard-all-orders')?.addEventListener('click',()=>{const link=document.querySelector('.sidebar-nav a[href="#orders"]');link?.click()});
 document.getElementById('enable-admin-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enablePush(client,e.currentTarget));
