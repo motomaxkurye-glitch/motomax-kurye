@@ -247,7 +247,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  const nav=document.querySelector('.sidebar-nav');
  const welcome=document.getElementById('overview');
  const metrics=document.querySelector('.metric-grid');
- const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin'].map(id=>document.getElementById(id)).filter(Boolean);
+ const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin','service-regions','customer-business','finance-module','notification-center','support-center','reporting-center','access-control','system-settings'].map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
