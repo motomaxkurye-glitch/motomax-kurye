@@ -158,7 +158,7 @@ document.getElementById('refresh-order-density')?.addEventListener('click',()=>l
 document.getElementById('density-period')?.addEventListener('change',()=>loadOrderDensity().catch(e=>notify(e.message)));
 document.getElementById('density-kind')?.addEventListener('change',()=>loadOrderDensity().catch(e=>notify(e.message)));
 
-async async function loadPresence(){
+async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
  box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
  const leafletReady=await ensureMotoMaxLeaflet();
