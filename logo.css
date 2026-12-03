@@ -1,0 +1,6 @@
+/* MotoMAX ana marka logosu */
+.brand-logo,.courier-brand-mark.brand-logo,.business-side-mark.brand-logo{display:block;object-fit:contain;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+.brand-logo{width:48px;height:48px;flex:0 0 48px}
+.sidebar-brand .brand-logo,.admin-brand .brand-logo{width:46px;height:46px;flex:0 0 46px}
+.courier-brand-mark.brand-logo{width:46px;height:46px;flex:0 0 46px}
+.business-side-mark.brand-logo{width:48px;height:48px;flex:0 0 48px}
