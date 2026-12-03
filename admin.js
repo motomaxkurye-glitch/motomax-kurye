@@ -43,6 +43,18 @@ async function load(){
  document.getElementById('application-list').innerHTML=pending.length?pending.map(p=>'<article class="application"><div class="applicant-icon">'+(p.role==='courier'?'K':'İ')+'</div><div class="applicant-info"><b>'+esc(p.full_name)+'</b><span>'+(p.role==='courier'?'Kurye':'İşletme')+' · '+esc(p.phone)+'</span></div><div class="app-actions"><button class="approve" data-review="approved" data-id="'+p.id+'">Onayla</button><button class="reject" data-review="rejected" data-id="'+p.id+'">Reddet</button></div></article>').join(''):'<p>Bekleyen başvuru bulunmuyor.</p>';
  const fresh=orders.filter(o=>o.status==='new');document.getElementById('assignment-list').innerHTML=fresh.length?fresh.map(o=>'<article class="application"><div class="applicant-info"><b>#MX-'+o.order_number+' · '+esc(o.customer_name)+'</b><span>Alış: '+esc(o.pickup_address)+'</span><small>Teslimat: '+esc(o.delivery_address)+'</small></div><div class="app-actions"><select id="courier-'+o.id+'"><option value="">Kurye seçin</option>'+couriers.map(c=>'<option value="'+c.id+'">'+esc(c.full_name)+' · '+esc(c.phone)+'</option>').join('')+'</select><button class="approve" data-assign="'+o.id+'">Ata</button></div></article>').join(''):'<p>Kurye atanmayı bekleyen sipariş yok.</p>';
  document.getElementById('all-orders').innerHTML=orders.slice(0,4).length?orders.slice(0,4).map(o=>'<div class="order-row"><span class="order-bike">🏍</span><span class="order-details"><b>#'+esc(o.order_number)+'</b><small>'+esc(o.delivery_address||o.customer_name||'Teslimat adresi yok')+'</small></span><time>'+new Date(o.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</time><b class="status status-'+esc(o.status)+'">'+statusText(o.status)+'</b></div>').join(''):'<p class="dashboard-empty-orders">Henüz sipariş bulunmuyor.</p>';
+ const courierNames=new Map(couriers.map(c=>[c.id,c.full_name||'Kurye']));
+ const activeOrders=orders.filter(o=>!['delivered','cancelled'].includes(String(o.status||'').toLowerCase()));
+ const assignedOrders=activeOrders.filter(o=>!!o.courier_id);
+ const unassignedOrders=activeOrders.filter(o=>!o.courier_id);
+ const orderTime=o=>o.created_at?new Date(o.created_at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'';
+ const orderCard=o=>'<article class="overview-order-row"><div class="overview-order-main"><b>#'+esc(o.order_number||o.id)+'</b><span>'+esc(o.customer_name||'Müşteri')+'</span><small>'+esc(o.delivery_address||'Teslimat adresi girilmemiş')+'</small><em>'+orderTime(o)+' · '+statusText(o.status)+'</em></div>'+(o.courier_id?'<div class="overview-order-courier"><small>Atanan kurye</small><b>🏍 '+esc(courierNames.get(o.courier_id)||'Kurye')+'</b></div>':'<div class="overview-order-assign"><select id="courier-'+o.id+'"><option value="">Kurye seçin</option>'+couriers.map(c=>'<option value="'+c.id+'">'+esc(c.full_name)+' · '+esc(c.phone)+'</option>').join('')+'</select><button class="approve" data-assign="'+o.id+'">Kurye Ata</button></div>')+'</article>';
+ const assignedBox=document.getElementById('overview-assigned-orders'),unassignedBox=document.getElementById('overview-unassigned-orders');
+ if(assignedBox)assignedBox.innerHTML=assignedOrders.length?assignedOrders.map(orderCard).join(''):'<p class="overview-empty">Kurye atanmış aktif sipariş yok.</p>';
+ if(unassignedBox)unassignedBox.innerHTML=unassignedOrders.length?unassignedOrders.map(orderCard).join(''):'<p class="overview-empty">Kurye bekleyen sipariş yok.</p>';
+ const assignedCount=document.getElementById('overview-assigned-count'),unassignedCount=document.getElementById('overview-unassigned-count');
+ if(assignedCount)assignedCount.textContent=assignedOrders.length;
+ if(unassignedCount)unassignedCount.textContent=unassignedOrders.length;
 }
 
 async function loadCourierShifts(){
@@ -266,12 +278,14 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  const nav=document.querySelector('.sidebar-nav');
  const welcome=document.getElementById('overview');
  const metrics=document.querySelector('.metric-grid');
+ const workspace=document.getElementById('overview-workspace');
  const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin','service-regions','customer-business','finance-module','notification-center','support-center','reporting-center','access-control','system-settings'].map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
-  if(metrics)metrics.hidden=!overview;
-  panels.forEach(panel=>{panel.hidden=overview?!(panel.id==='live-map'||panel.id==='orders'):panel.id!==id});
+  if(metrics)metrics.hidden=true;
+  if(workspace)workspace.hidden=!(overview||id==='live-map');
+  panels.forEach(panel=>{if(panel.id==='live-map')panel.hidden=!(overview||id==='live-map');else panel.hidden=overview||panel.id!==id});
   nav?.querySelectorAll('a[href^="#"]').forEach(link=>{
    const active=link.getAttribute('href')==='#'+id;
    link.classList.toggle('active',active);
