@@ -118,7 +118,7 @@ document.getElementById('performance-period')?.addEventListener('change',()=>loa
 async function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
 
 let densityMap=null,densityLayer=null,densityBaseLayer=null;
-async async function loadOrderDensity(){
+async function loadOrderDensity(){
  const status=document.getElementById('density-map-status'),countBox=document.getElementById('density-order-count');
  if(!status||!countBox)return;
  status.textContent='Harita hazırlanıyor…';
