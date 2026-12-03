@@ -3,6 +3,23 @@ const client=window.supabase?.createClient(window.MOTOMAX_SUPABASE_URL,window.MO
 function notify(m){toast.textContent=m;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),3500)}
 function statusText(s){return ({new:'Yeni',assigned:'Kurye atandı',picked_up:'Kurye aldı',delivered:'Teslim edildi',cancelled:'İptal'})[s]||s}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let motoMaxLeafletPromise=null;
+function ensureMotoMaxLeaflet(){
+ if(window.L)return Promise.resolve(true);
+ if(motoMaxLeafletPromise)return motoMaxLeafletPromise;
+ motoMaxLeafletPromise=new Promise(resolve=>{
+  const cssUrls=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'];
+  cssUrls.forEach((url,i)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=url;link.onerror=()=>{if(i===0){const fallback=document.createElement('link');fallback.rel='stylesheet';fallback.href=cssUrls[1];document.head.appendChild(fallback)}};document.head.appendChild(link)});
+  const urls=['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
+  let index=0;
+  const next=()=>{if(window.L){resolve(true);return}if(index>=urls.length){motoMaxLeafletPromise=null;resolve(false);return}
+   const script=document.createElement('script');script.src=urls[index++];script.onload=()=>resolve(!!window.L);script.onerror=()=>{script.remove();next()};document.head.appendChild(script);
+  };
+  next();
+ });
+ return motoMaxLeafletPromise;
+}
+
 let adminMap=null, presenceMarkers={};
 const integrationPlatformNames={yemeksepeti:'Yemeksepeti',trendyol_yemek:'Trendyol Yemek',getir_yemek:'Getir Yemek',migros_yemek:'Migros Yemek',pos_api:'POS / Özel API'};
 const integrationStatusNames={requested:'Yeni talep',reviewing:'İnceleniyor',connected:'Bağlandı',rejected:'Ek bilgi gerekli'};
@@ -92,8 +109,10 @@ let densityMap=null,densityLayer=null,densityBaseLayer=null;
 async function loadOrderDensity(){
  const status=document.getElementById('density-map-status'),countBox=document.getElementById('density-order-count');
  if(!status||!countBox)return;
+ status.textContent='Harita hazırlanıyor…';
+ const leafletReady=await ensureMotoMaxLeaflet();
+ if(!leafletReady){status.textContent='Harita servisine bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.';return}
  status.textContent='Sipariş yoğunluğu hesaplanıyor…';
- if(!window.L){status.textContent='Harita kütüphanesi yüklenemedi. Sayfayı yenileyin.';return}
  if(!densityMap){densityMap=L.map('order-density-map').setView([37.9,41.1],12);densityBaseLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(densityMap);setTimeout(()=>densityMap.invalidateSize(true),350)}
  const days=Number(document.getElementById('density-period')?.value||30);
  const kind=document.getElementById('density-kind')?.value||'delivery';
@@ -130,7 +149,9 @@ document.getElementById('density-kind')?.addEventListener('change',()=>loadOrder
 async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
  box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
- if(window.L&&!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap);setTimeout(()=>adminMap.invalidateSize(true),350)}
+ const leafletReady=await ensureMotoMaxLeaflet();
+ if(!leafletReady){box.innerHTML='<p style="color:#df3549">Harita servisine bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.</p>';return}
+ if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap);setTimeout(()=>adminMap.invalidateSize(true),350)}
  try{
   const [presenceResult,profileResult]=await Promise.all([
    client.from('courier_presence').select('courier_id,is_online,latitude,longitude,battery_percent,updated_at,admin_blocked'),
