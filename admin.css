@@ -356,3 +356,16 @@ body.admin-dispatch-fullscreen .admin-shell{width:calc(100vw - max(268px, calc((
  .overview-workspace #courier-map{height:55vh!important;min-height:360px!important;flex:none!important}
  .overview-order-columns{max-height:55vh}
 }
+
+/* Masaustu yonetici menusu ac/kapat: 50/50 siparis-harita alani bozulmasin */
+@media(min-width:761px){
+ body.admin-sidebar-collapsed .admin-sidebar{transform:translateX(-100%)!important}
+ body.admin-sidebar-collapsed .admin-shell{width:calc(100vw - 56px)!important;max-width:none!important;margin:0 28px!important}
+ body.admin-sidebar-collapsed.admin-dispatch-fullscreen .admin-shell{width:calc(100vw - 36px)!important;margin:0 18px!important}
+ body.admin-sidebar-collapsed .admin-hamburger{position:relative;z-index:130}
+}
+@media(max-width:760px){
+ body.admin-sidebar-open:after{content:"";position:fixed;inset:0;background:#0009;z-index:110}
+ body.admin-sidebar-open .admin-sidebar{z-index:120!important}
+ body.admin-sidebar-open .admin-hamburger{position:relative;z-index:130}
+}
