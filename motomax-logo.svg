@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff2634"/><stop offset="1" stop-color="#a90012"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9ca3af"/></linearGradient></defs>
+<rect width="512" height="512" rx="92" fill="#050505"/>
+<circle cx="256" cy="256" r="229" fill="#050505" stroke="url(#s)" stroke-width="7"/>
+<circle cx="256" cy="256" r="211" fill="none" stroke="#e50918" stroke-width="9"/>
+<path d="M72 190 168 171 126 190 177 190 99 210 152 210 76 229 133 229" fill="url(#r)"/>
+<path d="M161 184c35-48 89-70 151-60 55 9 91 40 114 82l-42 15c-30-43-67-60-111-56-35 3-62 18-84 41z" fill="#e50918"/>
+<g fill="#111" stroke="#f4f4f4" stroke-width="7" stroke-linejoin="round">
+<path d="M206 188c-2-35 18-65 51-76 31-10 64 5 77 33l7 43-30 39-53-6z"/>
+<path d="M226 245c-27 7-45 30-50 59l-8 57 75 25 69-45-8-73c-17-22-45-31-78-23z"/>
+<path d="m280 286 91 32 31-13 17 19-35 28-100-23z"/>
+<path d="m190 282-70 24-20 34 18 13 44-24 60-10z"/>
+</g>
+<path d="M235 124c26-20 61-14 79 10l-8 36-48 1-29-22z" fill="#050505" stroke="#fff" stroke-width="6"/>
+<path d="m316 194 42 49-18 18-53-37z" fill="#111" stroke="#fff" stroke-width="6"/>
+<path d="M102 294h94l-14 18h-70zM113 326h66l-12 16h-45z" fill="#e50918"/>
+<text x="256" y="393" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="900" font-style="italic" text-anchor="middle" letter-spacing="-5"><tspan fill="#fff">Moto</tspan><tspan fill="#ed101f">MAX</tspan></text>
+<path d="M151 411h60m90 0h60" stroke="#e50918" stroke-width="7"/>
+<text x="256" y="447" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="800" letter-spacing="12" text-anchor="middle" fill="#fff">KURYE</text>
+</svg>
