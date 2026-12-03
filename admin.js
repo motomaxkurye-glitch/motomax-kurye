@@ -290,7 +290,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   if(welcome)welcome.hidden=!overview;
   if(metrics)metrics.hidden=true;
   const dispatchView=overview||id==='live-map'||id==='orders';
-  document.body.classList.toggle('admin-dispatch-fullscreen',id==='live-map'||id==='orders');
+  document.body.classList.toggle('admin-dispatch-fullscreen',dispatchView);
   if(workspace)workspace.hidden=!dispatchView;
   panels.forEach(panel=>{if(panel.id==='live-map')panel.hidden=!dispatchView;else if(panel.id==='orders')panel.hidden=true;else panel.hidden=overview||panel.id!==id});
   nav?.querySelectorAll('a[href^="#"]').forEach(link=>{
