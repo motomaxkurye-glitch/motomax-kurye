@@ -1,0 +1,13 @@
+/* MotoMAX 14-modül yönetim alanları — siyah / füme / kırmızı */
+.mm-module-panel{background:linear-gradient(145deg,#171719,#080808)!important;border:1px solid #454545!important;border-radius:18px!important;padding:0!important;overflow:hidden}
+.mm-module-panel .section-title{padding:20px 22px!important;border-bottom:1px solid #3b3b3b!important}
+.mm-module-panel .section-title h2{color:#fff!important;font-size:22px!important}
+.mm-module-state{font-size:11px;color:#ff6670;background:#3a1014;border:1px solid #8c1b25;border-radius:20px;padding:7px 11px;white-space:nowrap}
+.mm-module-description{color:#c7c7c7;line-height:1.7;padding:0 22px;margin:18px 0}
+.mm-module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:0 22px 22px}
+.mm-module-tile{min-height:116px;position:relative;padding:18px 18px 16px 54px;border:1px solid #414144;border-left:3px solid #e50918;border-radius:13px;background:linear-gradient(130deg,#202023,#101012)}
+.mm-module-index{position:absolute;left:16px;top:18px;color:#f04450;font-size:12px;font-weight:900}
+.mm-module-tile b{display:block;color:#fff;font-size:14px;margin-bottom:8px}
+.mm-module-tile small{display:block;color:#999;font-size:11px;line-height:1.5}
+.sidebar-nav a[href="#service-regions"],.sidebar-nav a[href="#customer-business"],.sidebar-nav a[href="#finance-module"],.sidebar-nav a[href="#notification-center"],.sidebar-nav a[href="#support-center"],.sidebar-nav a[href="#reporting-center"],.sidebar-nav a[href="#access-control"],.sidebar-nav a[href="#system-settings"]{border:1px solid #252528!important}
+@media(max-width:760px){.mm-module-grid{grid-template-columns:1fr;padding:0 13px 15px}.mm-module-panel .section-title{padding:15px!important}.mm-module-description{padding:0 15px}}
