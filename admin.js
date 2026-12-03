@@ -93,6 +93,8 @@ async function loadOrderDensity(){
  const status=document.getElementById('density-map-status'),countBox=document.getElementById('density-order-count');
  if(!status||!countBox)return;
  status.textContent='Sipariş yoğunluğu hesaplanıyor…';
+ if(!window.L){status.textContent='Harita kütüphanesi yüklenemedi. Sayfayı yenileyin.';return}
+ if(!densityMap){densityMap=L.map('order-density-map').setView([37.9,41.1],12);densityBaseLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(densityMap);setTimeout(()=>densityMap.invalidateSize(true),350)}
  const days=Number(document.getElementById('density-period')?.value||30);
  const kind=document.getElementById('density-kind')?.value||'delivery';
  const since=new Date(Date.now()-days*86400000).toISOString();
@@ -109,10 +111,6 @@ async function loadOrderDensity(){
  document.getElementById('density-area-count').textContent=areas.length.toLocaleString('tr-TR');
  document.getElementById('density-top-area').textContent=areas.length?areas[0][1]+' sipariş':'Veri yok';
  if(!window.L){status.textContent='Harita kütüphanesi yüklenemedi.';return}
- if(!densityMap){
-  densityMap=L.map('order-density-map').setView([37.9,41.1],12);
-  densityBaseLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap', crossOrigin:true}).addTo(densityMap);setTimeout(()=>densityMap.invalidateSize(true),350);
- }
  if(densityLayer){densityMap.removeLayer(densityLayer);densityLayer=null}
  if(points.length&&L.heatLayer){
   densityLayer=L.heatLayer(points,{radius:30,blur:22,maxZoom:17,max:Math.max(3,...points.map(p=>p[2]))}).addTo(densityMap);
@@ -132,6 +130,7 @@ document.getElementById('density-kind')?.addEventListener('change',()=>loadOrder
 async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
  box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
+ if(window.L&&!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap);setTimeout(()=>adminMap.invalidateSize(true),350)}
  try{
   const [presenceResult,profileResult]=await Promise.all([
    client.from('courier_presence').select('courier_id,is_online,latitude,longitude,battery_percent,updated_at,admin_blocked'),
@@ -174,7 +173,6 @@ async function loadPresence(){
   }).join(''):'<p>Onaylı kurye bulunmuyor.</p>';
   if(!hasAdminBlocked)box.insertAdjacentHTML('afterbegin','<p class="muted">Bilgi: admin_blocked alanı bulunamadı; liste uyumluluk modunda.</p>');
   if(!window.L)return;
-  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',crossOrigin:true}).addTo(adminMap);setTimeout(()=>adminMap.invalidateSize(true),350)}
   Object.values(presenceMarkers).forEach(m=>adminMap.removeLayer(m));presenceMarkers={};
   const pts=[];
   for(const c of rows){
