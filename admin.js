@@ -165,9 +165,10 @@ async function loadPresence(){
  if(!leafletReady){box.innerHTML='<p style="color:#df3549">Harita servisine bağlanılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.</p>';return}
  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(adminMap);setTimeout(()=>adminMap.invalidateSize(true),350)}
  try{
-  const [presenceResult,profileResult]=await Promise.all([
+  const [presenceResult,profileResult,activeOrderResult]=await Promise.all([
    client.from('courier_presence').select('courier_id,is_online,latitude,longitude,battery_percent,updated_at,admin_blocked'),
-   client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved')
+   client.from('profiles').select('id,full_name,phone').eq('role','courier').eq('status','approved'),
+   client.from('orders').select('courier_id,order_number,delivery_address,status').not('courier_id','is',null).in('status',['assigned','picked_up']).order('created_at',{ascending:false}).limit(200)
   ]);
   let presenceData=presenceResult.data||[],hasAdminBlocked=true;
   if(presenceResult.error){
@@ -179,6 +180,9 @@ async function loadPresence(){
    }else throw presenceResult.error;
   }
   if(profileResult.error)throw profileResult.error;
+  if(activeOrderResult.error)throw activeOrderResult.error;
+  const activeOrderByCourier=new Map();
+  (activeOrderResult.data||[]).forEach(o=>{if(!activeOrderByCourier.has(o.courier_id))activeOrderByCourier.set(o.courier_id,o)});
   let breaks=[];
   try{const br=await client.from('courier_break_requests').select('courier_id,duration_minutes,expires_at').eq('status','approved').gt('expires_at',new Date().toISOString());if(!br.error)breaks=br.data||[]}catch{}
   const breakMap=Object.fromEntries(breaks.map(x=>[x.courier_id,x]));
@@ -213,7 +217,7 @@ async function loadPresence(){
    if(state!=='offline'&&c.latitude!=null&&c.longitude!=null){
     const p=names[c.courier_id]||{},isBreak=state==='break';
     const courierIcon=L.divIcon({className:'courier-motorcycle-marker',html:'<div style="width:40px;height:40px;border-radius:50%;background:#e50918;border:3px solid #fff;box-shadow:0 3px 12px #0009;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1">🏍️</div>',iconSize:[40,40],iconAnchor:[20,20]});
-    const popup='<b>'+esc(p.full_name||'Kurye')+'</b><br>'+(isBreak?'☕ Molada':'🟢 Çevrimiçi')+'<br>Pil: '+(c.battery_percent==null?'bilinmiyor':'%'+c.battery_percent)+'<br>Son güncelleme: '+(c.updated_at?new Date(c.updated_at).toLocaleTimeString('tr-TR'):'—');
+    const activeOrder=activeOrderByCourier.get(c.courier_id); const popup='<b>'+esc(p.full_name||'Kurye')+'</b><br>'+(isBreak?'☕ Molada':'🟢 Çevrimiçi')+(activeOrder?'<br>📦 Sipariş: #'+esc(activeOrder.order_number||'—')+'<br>📍 Teslimat: '+esc(activeOrder.delivery_address||'Adres girilmemiş'):'<br>Aktif teslimat atanmamış')+'<br>Pil: '+(c.battery_percent==null?'bilinmiyor':'%'+c.battery_percent)+'<br>Son güncelleme: '+(c.updated_at?new Date(c.updated_at).toLocaleTimeString('tr-TR'):'—');
     const m=L.marker([c.latitude,c.longitude],{icon:courierIcon}).addTo(adminMap).bindPopup(popup);
     presenceMarkers[c.courier_id]=m;pts.push([c.latitude,c.longitude]);
    }
@@ -253,6 +257,7 @@ document.getElementById('retry-courier-presence')?.addEventListener('click',()=>
 
 document.getElementById('application-list').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_review_application',{p_profile_id:b.dataset.id,p_decision:b.dataset.review});if(error){notify(error.message);b.disabled=false;return}notify('Başvuru kararı kaydedildi.');await load()});
 document.getElementById('assignment-list').addEventListener('click',async e=>{const b=e.target.closest('[data-assign]');if(!b)return;const select=document.getElementById('courier-'+b.dataset.assign);if(!select.value){notify('Önce kurye seçin.');return}b.disabled=true;const {error}=await client.rpc('admin_assign_courier',{p_order_id:b.dataset.assign,p_courier_id:select.value});if(error){notify(error.message);b.disabled=false;return}notify('Kurye siparişe atandı.');await load()});
+document.getElementById('overview-workspace')?.addEventListener('click',async e=>{const b=e.target.closest('[data-assign]');if(!b)return;const select=document.getElementById('courier-'+b.dataset.assign);if(!select?.value){notify('Önce kurye seçin.');return}b.disabled=true;const {error}=await client.rpc('admin_assign_courier',{p_order_id:b.dataset.assign,p_courier_id:select.value});if(error){notify(error.message);b.disabled=false;return}notify('Kurye siparişe atandı.');await load();await loadPresence()});
 document.getElementById('retry-auto-dispatch')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;const old=b.textContent;b.textContent='Dağıtılıyor…';try{const {data,error}=await client.rpc('admin_retry_auto_dispatch');if(error)throw error;notify((Number(data)||0)+' sipariş otomatik olarak kuryeye atandı.');await load()}catch(err){notify('Otomatik dağıtım yapılamadı: '+err.message)}finally{b.disabled=false;b.textContent=old}});
 document.getElementById('save-dispatch-mode').addEventListener('click',async()=>{const mode=document.getElementById('dispatch-mode').value;const {error}=await client.rpc('admin_set_dispatch_mode',{p_mode:mode});if(error){notify(error.message);return}notify('Dağıtım modu kaydedildi.');await loadDispatch()});
 document.getElementById('courier-presence-list').addEventListener('click',async e=>{const b=e.target.closest('[data-presence-id]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_set_courier_presence',{p_courier_id:b.dataset.presenceId,p_online:b.dataset.presenceNext==='true'});if(error){notify(error.message);b.disabled=false;return}notify(b.dataset.presenceNext==='true'?'Kurye çevrimiçi yapıldı.':'Kurye çevrimdışı yapıldı.');await loadPresence()});
