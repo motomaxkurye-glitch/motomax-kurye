@@ -118,7 +118,7 @@ document.getElementById('performance-period')?.addEventListener('change',()=>loa
 async function loadDispatch(){const {data,error}=await client.from('dispatch_settings').select('mode').eq('id',1).single();if(error)throw error;document.getElementById('dispatch-mode').value=data.mode;document.getElementById('dispatch-mode-status').textContent='Aktif mod: '+({manual:'Manuel atama',auto:'Otomatik en yakın kurye',pool:'Kurye havuzu'}[data.mode]);}
 
 let densityMap=null,densityLayer=null,densityBaseLayer=null;
-async function loadOrderDensity(){
+async async function loadOrderDensity(){
  const status=document.getElementById('density-map-status'),countBox=document.getElementById('density-order-count');
  if(!status||!countBox)return;
  status.textContent='Harita hazırlanıyor…';
@@ -158,7 +158,7 @@ document.getElementById('refresh-order-density')?.addEventListener('click',()=>l
 document.getElementById('density-period')?.addEventListener('change',()=>loadOrderDensity().catch(e=>notify(e.message)));
 document.getElementById('density-kind')?.addEventListener('change',()=>loadOrderDensity().catch(e=>notify(e.message)));
 
-async function loadPresence(){
+async async function loadPresence(){
  const box=document.getElementById('courier-presence-list');
  box.innerHTML='<p>Kurye konumları yükleniyor…</p>';
  const leafletReady=await ensureMotoMaxLeaflet();
@@ -289,14 +289,15 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
   if(metrics)metrics.hidden=true;
-  if(workspace)workspace.hidden=!(overview||id==='live-map');
-  panels.forEach(panel=>{if(panel.id==='live-map')panel.hidden=!(overview||id==='live-map');else panel.hidden=overview||panel.id!==id});
+  const dispatchView=overview||id==='live-map'||id==='orders';
+  if(workspace)workspace.hidden=!dispatchView;
+  panels.forEach(panel=>{if(panel.id==='live-map')panel.hidden=!dispatchView;else if(panel.id==='orders')panel.hidden=true;else panel.hidden=overview||panel.id!==id});
   nav?.querySelectorAll('a[href^="#"]').forEach(link=>{
    const active=link.getAttribute('href')==='#'+id;
    link.classList.toggle('active',active);
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
-  if((id==='live-map'||overview)&&adminMap)setTimeout(()=>adminMap.invalidateSize(),180);
+  if(dispatchView){loadPresence().catch(e=>notify('Canlı harita yüklenemedi: '+e.message));if(adminMap)setTimeout(()=>adminMap.invalidateSize(true),220)}
   if(id==='order-density'){loadOrderDensity().catch(e=>{document.getElementById('density-map-status').textContent='Harita yüklenemedi: '+e.message;notify('Yoğunluk haritası yüklenemedi: '+e.message)});if(densityMap)setTimeout(()=>densityMap.invalidateSize(),150)}
   if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
