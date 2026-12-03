@@ -6,8 +6,8 @@ self.addEventListener('push',event=>{
  try{if(event.data)data={...data,...event.data.json()}}catch(e){if(event.data)data.body=event.data.text()}
  event.waitUntil(self.registration.showNotification(data.title||'MotoMAX Kurye',{
   body:data.body||'Yeni bir bildirimin var.',
-  icon:data.icon||'./assets/motomax-logo.png',
-  badge:data.badge||'./assets/motomax-logo.png',
+  icon:data.icon||'./motomax-logo.svg',
+  badge:data.badge||'./motomax-logo.svg',
   tag:data.tag||'motomax-push',
   data:{url:data.url||'./'},
   renotify:false,
