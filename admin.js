@@ -252,13 +252,13 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
   if(metrics)metrics.hidden=!overview;
-  panels.forEach(panel=>{panel.hidden=panel.id!==id});
+  panels.forEach(panel=>{panel.hidden=overview?!(panel.id==='live-map'||panel.id==='orders'):panel.id!==id});
   nav?.querySelectorAll('a[href^="#"]').forEach(link=>{
    const active=link.getAttribute('href')==='#'+id;
    link.classList.toggle('active',active);
    if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
-  if(id==='live-map'&&adminMap)setTimeout(()=>adminMap.invalidateSize(),120);
+  if((id==='live-map'||overview)&&adminMap)setTimeout(()=>adminMap.invalidateSize(),180);
   if(id==='order-density'){loadOrderDensity().catch(e=>{document.getElementById('density-map-status').textContent='Harita yüklenemedi: '+e.message;notify('Yoğunluk haritası yüklenemedi: '+e.message)});if(densityMap)setTimeout(()=>densityMap.invalidateSize(),150)}
   if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
@@ -278,4 +278,5 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
 })();
 
 
+document.getElementById('admin-sidebar-toggle')?.addEventListener('click',()=>document.body.classList.toggle('admin-sidebar-open'));
 document.getElementById('enable-admin-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enablePush(client,e.currentTarget));
