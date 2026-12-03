@@ -319,6 +319,17 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
 })();
 
 
-document.getElementById('admin-sidebar-toggle')?.addEventListener('click',()=>document.body.classList.toggle('admin-sidebar-open'));
+const adminSidebarToggle=document.getElementById('admin-sidebar-toggle');
+adminSidebarToggle?.addEventListener('click',()=>{
+ const mobile=window.matchMedia('(max-width: 760px)').matches;
+ if(mobile){
+  const opened=document.body.classList.toggle('admin-sidebar-open');
+  adminSidebarToggle.setAttribute('aria-expanded',String(opened));
+ }else{
+  const collapsed=document.body.classList.toggle('admin-sidebar-collapsed');
+  adminSidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+  requestAnimationFrame(()=>{if(adminMap)adminMap.invalidateSize(true);});
+ }
+});
 document.getElementById('dashboard-all-orders')?.addEventListener('click',()=>{const link=document.querySelector('.sidebar-nav a[href="#orders"]');link?.click()});
 document.getElementById('enable-admin-notifications')?.addEventListener('click',e=>window.MotoMAXNotifications?.enablePush(client,e.currentTarget));
