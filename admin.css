@@ -340,3 +340,19 @@ html,body{min-height:100%;background:#030303!important;color:#f7f7f7!important}
 
 /* Hidden sections must stay hidden despite dashboard display rules */
 .admin-shell [hidden], .overview-workspace[hidden], .admin-card[hidden], section[hidden]{display:none!important}
+
+/* Harita + sipariş takibi görünümü: sol menü dışındaki tüm alan, iki eşit sütun */
+.admin-shell:has(#overview-workspace:not([hidden])){width:calc(100vw - max(268px, calc((100vw - 1480px)/2 + 268px)) - 36px)!important;max-width:none!important;margin:0 18px 0 max(268px,calc((100vw - 1480px)/2 + 268px))!important;padding:18px 0 24px!important}
+.overview-workspace{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:16px!important;width:100%!important;min-height:calc(100vh - 115px)!important;align-items:stretch!important;margin:8px 0 0!important}
+.overview-workspace>.admin-card{height:calc(100vh - 135px)!important;min-height:560px!important;margin:0!important;overflow:hidden!important}
+.overview-workspace .overview-orders{display:flex!important;flex-direction:column!important}
+.overview-order-columns{overflow-y:auto;flex:1;align-content:start}
+.overview-workspace #live-map{display:flex!important;flex-direction:column!important}
+.overview-workspace #courier-map{height:auto!important;min-height:0!important;flex:1!important;width:100%!important}
+@media(max-width:850px){
+ .admin-shell:has(#overview-workspace:not([hidden])){width:calc(100vw - 28px)!important;margin:0 14px!important}
+ .overview-workspace{grid-template-columns:1fr!important;min-height:0!important}
+ .overview-workspace>.admin-card{height:auto!important;min-height:0!important}
+ .overview-workspace #courier-map{height:55vh!important;min-height:360px!important;flex:none!important}
+ .overview-order-columns{max-height:55vh}
+}
