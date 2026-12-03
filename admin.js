@@ -263,6 +263,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
   if(id==='integrations-admin')loadAdminIntegrations().catch(e=>notify('Entegrasyon talepleri yüklenemedi: '+e.message));
+  window.MotoMAXAdminModules?.load(id);
   if(id!=='overview')history.replaceState(null,'','#'+id);
   else history.replaceState(null,'',location.pathname+location.search);
  }
