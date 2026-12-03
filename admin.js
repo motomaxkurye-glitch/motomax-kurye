@@ -111,7 +111,7 @@ async function loadOrderDensity(){
  if(!window.L){status.textContent='Harita kütüphanesi yüklenemedi.';return}
  if(!densityMap){
   densityMap=L.map('order-density-map').setView([37.9,41.1],12);
-  densityBaseLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(densityMap);
+  densityBaseLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap', crossOrigin:true}).addTo(densityMap);setTimeout(()=>densityMap.invalidateSize(true),350);
  }
  if(densityLayer){densityMap.removeLayer(densityLayer);densityLayer=null}
  if(points.length&&L.heatLayer){
@@ -174,7 +174,7 @@ async function loadPresence(){
   }).join(''):'<p>Onaylı kurye bulunmuyor.</p>';
   if(!hasAdminBlocked)box.insertAdjacentHTML('afterbegin','<p class="muted">Bilgi: admin_blocked alanı bulunamadı; liste uyumluluk modunda.</p>');
   if(!window.L)return;
-  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(adminMap)}
+  if(!adminMap){adminMap=L.map('courier-map').setView([37.9,41.1],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap',crossOrigin:true}).addTo(adminMap);setTimeout(()=>adminMap.invalidateSize(true),350)}
   Object.values(presenceMarkers).forEach(m=>adminMap.removeLayer(m));presenceMarkers={};
   const pts=[];
   for(const c of rows){
