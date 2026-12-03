@@ -4,9 +4,20 @@
   "lang": "tr",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f5fa",
-  "theme_color": "#101c3a",
+  "background_color": "#050505",
+  "theme_color": "#e50918",
   "description": "MotoMAX işletme ve kurye yönetim uygulaması",
   "scope": "./",
-  "display_override": ["standalone", "minimal-ui"]
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "icons": [
+    {
+      "src": "motomax-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
