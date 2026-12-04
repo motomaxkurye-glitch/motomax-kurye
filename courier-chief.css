@@ -53,3 +53,24 @@
 .chief-live-courier small{color:#526174}
 .chief-map-note{margin:0;color:#64748b;font-size:.78rem}
 @media(max-width:520px){.chief-dialog-shell{padding:16px}.courier-chief-dialog{width:calc(100vw - 18px);max-height:90dvh}.chief-dialog-shell{max-height:90dvh}#chief-live-map{height:250px;min-height:200px}}
+
+.chief-layer[hidden]{display:none!important}
+.chief-layer-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 8px}
+.chief-layer-tab{flex:0 0 auto;padding:10px 13px;border:1px solid #dbe3ed;border-radius:12px;background:#f8fafc;color:#334155;font-weight:700}
+.chief-layer-tab.active{border-color:#c24127;background:#fff1eb;color:#9a3412}
+.chief-layer{min-height:0}
+.chief-layer .chief-map-note{margin:0 0 10px;color:#526174}
+.chief-package-row,.chief-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #e5ebf2}
+.chief-package-copy{display:grid;gap:5px;min-width:0}
+.chief-package-copy strong,.chief-status-row strong{color:#172033}
+.chief-package-copy span,.chief-status-row span,.chief-lock-note{color:#526174;font-size:.84rem;overflow-wrap:anywhere}
+.chief-package-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.chief-package-actions select{min-width:145px;padding:9px;border:1px solid #d6deea;border-radius:10px;background:#fff;color:#152338}
+.chief-package-actions button{white-space:nowrap}
+.chief-pool-button{padding:9px 11px;border:1px solid #d97706;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:700}
+.chief-pool-button:disabled{opacity:.48}
+.chief-lock-note{max-width:100%;display:block}
+.chief-status-row{align-items:flex-start;flex-direction:column;gap:6px}
+#courier-payment-form label{display:block;margin:12px 0 6px;color:#344256;font-weight:700}
+#courier-final-price,#courier-final-payment{display:block;width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172033;font:inherit}
+@media(max-width:620px){.chief-package-row{align-items:stretch;flex-direction:column}.chief-package-actions{justify-content:stretch}.chief-package-actions select,.chief-package-actions button{flex:1}.chief-layer-tab{padding:9px 10px;font-size:.84rem}}
