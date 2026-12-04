@@ -301,7 +301,7 @@ async function loadBusinesses(){
 function filterBusinesses(){
  const query=(document.getElementById('business-search')?.value||'').trim().toLocaleLowerCase('tr-TR');
  document.querySelectorAll('.business-admin-row').forEach(row=>{
-  row.hidden=!(row.dataset.businessName||'').includes(query)||(query&&!((row.dataset.businessPhone||'').includes(query)));
+  row.hidden=!!query&&!((row.dataset.businessName||'').includes(query)||(row.dataset.businessPhone||'').includes(query));
  });
 }
 document.getElementById('create-business-form')?.addEventListener('submit',async event=>{
