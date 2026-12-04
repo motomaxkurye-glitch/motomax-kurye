@@ -143,7 +143,7 @@ async function loadChiefOperations(){
   const online=!!c.is_online, onBreak=!!c.on_break;
   const label=onBreak?'Molada':online?'Çevrimiçi':'Çevrimdışı';
   const badge=online&&!onBreak?'chief-online-badge':'chief-offline-badge';
-  const loc=online&&!onBreak&&Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude))
+  const loc=online&&!onBreak&&c.latitude!=null&&c.longitude!=null&&Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude))
    ?'<a class="chief-map-link" href="https://www.google.com/maps?q='+encodeURIComponent(Number(c.latitude)+','+Number(c.longitude))+'" target="_blank" rel="noopener noreferrer">Canlı konumu aç</a>':'';
   return '<article class="chief-courier-row"><div class="chief-courier-copy"><strong>'+esc(c.name||'Kurye')+'</strong><span class="'+badge+'">'+label+'</span><span class="chief-courier-meta">'+Number(c.active_orders||0)+' aktif sipariş</span>'+loc+'</div></article>';
  }).join(''):'<p class="chief-empty">Onaylı kurye bulunamadı.</p>';
