@@ -1,3 +1,13 @@
+function normalizePhone(value){
+  const raw=String(value||'').trim();
+  const digits=raw.replace(/\D/g,'');
+  if(/^05\d{9}$/.test(digits)) return '+9'+digits;
+  if(/^5\d{9}$/.test(digits)) return '+90'+digits;
+  if(/^905\d{9}$/.test(digits)) return '+'+digits;
+  if(/^\+905\d{9}$/.test(raw.replace(/[\s()-]/g,''))) return raw.replace(/[\s()-]/g,'');
+  return null;
+}
+
 const tabs = document.querySelectorAll('.tab');
 const loginForm = document.getElementById('login-form');
 const registerForm = document.getElementById('register-form');
@@ -39,9 +49,16 @@ typeSelect.addEventListener('change',()=>{
 loginForm.addEventListener('submit',async event=>{
   event.preventDefault();
   if(!client){notify('Supabase bağlantısı henüz tamamlanmadı. supabase-config.js dosyasını kontrol edin.');return;}
-  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const identifier = document.getElementById('login-identifier').value.trim();
   const password = document.getElementById('login-password').value;
-  const {data,error} = await client.auth.signInWithPassword({email,password});
+  const credentials = identifier.includes('@')
+    ? {email:identifier.toLowerCase(),password}
+    : {phone:normalizePhone(identifier),password};
+  if(!credentials.email && !credentials.phone){
+    notify('Telefon numarasını 05xxxxxxxxx biçiminde veya e-posta adresinizi girin.');
+    return;
+  }
+  const {data,error} = await client.auth.signInWithPassword(credentials);
   if(error){notify('Giriş yapılamadı: '+error.message);return;}
   const {data:profileData,error:profileError} = await client
     .from('profiles').select('role,status').eq('id',data.user.id).single();
