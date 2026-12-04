@@ -105,27 +105,17 @@ Deno.serve(async (request) => {
 
   // handle_new_user creates the profile as pending; the trusted admin function
   // immediately marks this administrator-created courier as approved.
-  // Ensure the profile exists even if the project auth trigger is missing.
-  // Existing trigger-created profiles are safely updated by id.
-  const { data: approvedProfile, error: approvalError } = await adminClient
-    .from("profiles")
-    .upsert({
-      id: created.user.id,
-      full_name: fullName,
-      phone,
-      role: "courier",
-      status: "approved",
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "id" })
-    .select("id")
-    .maybeSingle();
-  if (approvalError || !approvedProfile) {
-    console.error("admin-create-courier profile save failed", approvalError?.code, approvalError?.message);
+  // Use the existing SECURITY DEFINER review function. It validates the
+  // current administrator and updates the trigger-created pending profile.
+  const { error: approvalError } = await userClient.rpc("admin_review_application", {
+    p_profile_id: created.user.id,
+    p_decision: "approved",
+  });
+  if (approvalError) {
+    console.error("admin-create-courier profile approval failed", approvalError.code, approvalError.message);
     await adminClient.auth.admin.deleteUser(created.user.id);
     return json({
-      error: approvalError
-        ? `Kurye profili kaydedilemedi (kod: ${approvalError.code ?? "bilinmiyor"}).`
-        : "Kurye profili oluşturulamadı; hesap geri alındı.",
+      error: `Kurye profili onaylanamadı (kod: ${approvalError.code ?? "bilinmiyor"}).`,
     }, 500);
   }
 
