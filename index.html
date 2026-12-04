@@ -37,8 +37,8 @@
         <button type="button" class="tab" data-mode="register">Başvuru oluştur</button>
       </div>
       <form id="login-form">
-        <label>E-posta adresi</label>
-        <input id="login-email" type="email" placeholder="ornek@eposta.com" autocomplete="email" required>
+        <label>E-posta veya telefon numarası</label>
+        <input id="login-identifier" type="text" placeholder="ornek@eposta.com veya 05xx xxx xx xx" autocomplete="username" inputmode="text" required>
         <label>Şifre</label>
         <input id="login-password" type="password" placeholder="Şifreniz" autocomplete="current-password" required>
         <button class="primary" type="submit">Giriş yap <span>→</span></button>
@@ -66,6 +66,6 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=dual-email-phone-login-20261204"></script>
 </body>
 </html>
