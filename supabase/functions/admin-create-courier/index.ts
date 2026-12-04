@@ -6,6 +6,19 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+function getDefaultKey(variable: string, legacyVariable: string): string | null {
+  const raw = Deno.env.get(variable);
+  if (raw) {
+    try {
+      const keys = JSON.parse(raw) as Record<string, string>;
+      if (keys.default) return keys.default;
+    } catch {
+      return raw;
+    }
+  }
+  return Deno.env.get(legacyVariable) ?? null;
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -35,10 +48,10 @@ Deno.serve(async (request) => {
   if (!authorization?.startsWith("Bearer ")) return json({ error: "Yönetici oturumu bulunamadı." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = getDefaultKey("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY");
+  const serviceRoleKey = getDefaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return json({ error: "Supabase sunucu ayarları eksik." }, 500);
+    return json({ error: "Supabase sunucu anahtarları bulunamadı. Supabase Edge Functions ayarlarını kontrol edin." }, 500);
   }
 
   const userClient = createClient(supabaseUrl, anonKey, {
@@ -51,12 +64,15 @@ Deno.serve(async (request) => {
   const adminClient = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: profile, error: profileError } = await adminClient
+  const { data: profile, error: profileError } = await userClient
     .from("profiles")
     .select("role,status")
     .eq("id", authData.user.id)
     .maybeSingle();
-  if (profileError) return json({ error: "Yönetici yetkisi doğrulanamadı." }, 500);
+  if (profileError) {
+    console.error("admin-create-courier profile check failed", profileError.code, profileError.message);
+    return json({ error: `Yönetici profili okunamadı (kod: ${profileError.code ?? "bilinmiyor"}).` }, 500);
+  }
   if (profile?.role !== "admin" || profile.status !== "approved") {
     return json({ error: "Bu işlem yalnızca onaylı yönetici hesabına açıktır." }, 403);
   }
