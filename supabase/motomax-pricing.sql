@@ -16,11 +16,14 @@ create table if not exists public.motomax_pricing (
   business_base_fee numeric(10,2) not null default 0 check (business_base_fee >= 0),
   courier_base_fee numeric(10,2) not null default 0 check (courier_base_fee >= 0),
   included_km numeric(8,2) not null default 0 check (included_km >= 0),
+  business_included_km numeric(8,2) not null default 5 check (business_included_km >= 0),
   business_extra_km_fee numeric(10,2) not null default 0 check (business_extra_km_fee >= 0),
   courier_extra_km_fee numeric(10,2) not null default 0 check (courier_extra_km_fee >= 0),
   updated_at timestamptz not null default now()
 );
+alter table public.motomax_pricing add column if not exists business_included_km numeric(8,2) not null default 5 check (business_included_km >= 0);
 insert into public.motomax_pricing(id) values (1) on conflict(id) do nothing;
+update public.motomax_pricing set business_included_km=5 where id=1;
 
 alter table public.motomax_pricing enable row level security;
 drop policy if exists "admin_read_motomax_pricing" on public.motomax_pricing;
@@ -70,7 +73,8 @@ as $$
 declare
   v_cfg public.motomax_pricing%rowtype;
   v_km numeric(10,2) := 0;
-  v_extra_km numeric(10,2) := 0;
+  v_business_extra_km numeric(10,2) := 0;
+  v_courier_extra_km numeric(10,2) := 0;
 begin
   select * into v_cfg from public.motomax_pricing where id=1;
   if not found then return new; end if;
@@ -84,11 +88,12 @@ begin
     ));
   end if;
   v_km := round(v_km,2);
-  v_extra_km := greatest(ceil(v_km-v_cfg.included_km),0);
+  v_business_extra_km := greatest(ceil(v_km-v_cfg.business_included_km),0);
+  v_courier_extra_km := greatest(ceil(v_km-v_cfg.included_km),0);
 
   new.delivery_distance_km := v_km;
-  new.business_fee := round(v_cfg.business_base_fee + v_extra_km*v_cfg.business_extra_km_fee,2);
-  new.courier_payout := round(v_cfg.courier_base_fee + v_extra_km*v_cfg.courier_extra_km_fee,2);
+  new.business_fee := round(v_cfg.business_base_fee + v_business_extra_km*v_cfg.business_extra_km_fee,2);
+  new.courier_payout := round(v_cfg.courier_base_fee + v_courier_extra_km*v_cfg.courier_extra_km_fee,2);
   new.courier_fee := new.courier_payout;
   return new;
 end;
