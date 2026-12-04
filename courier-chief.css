@@ -20,3 +20,15 @@
 .chief-order-actions button{white-space:nowrap}
 .chief-empty{padding:14px 0;color:#64748b}
 @media(max-width:760px){.courier-chief-panel{padding:16px;margin:12px auto}.chief-ops-grid{grid-template-columns:1fr}.chief-order-row{align-items:flex-start;flex-direction:column}.chief-order-actions{width:100%;justify-content:stretch}.chief-order-actions select,.chief-order-actions button{flex:1;max-width:none}.chief-panel-heading{align-items:center}}
+
+/* Keep chief operations readable in both light and dark courier themes. */
+.chief-ops-block{color:#172033!important}
+.chief-ops-block h3,.chief-courier-copy strong,.chief-order-copy strong{color:#172033!important}
+.chief-courier-meta,.chief-privacy-note{color:#475569!important}
+.chief-online-badge{color:#147a3d!important}
+.chief-offline-badge{color:#64748b!important}
+.chief-map-link{color:#1769e8!important}
+.chief-ops-block .chief-empty,.chief-ops-block .empty-tasks{color:#475569!important}
+.chief-no-courier{margin:0 0 10px;padding:10px 12px;border:1px solid #fed7aa;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:.88rem}
+.courier-chief-menu-item{border:1px solid #f59e0b!important;background:linear-gradient(100deg,#fff7ed,#fff)!important}
+.courier-chief-menu-item b,.courier-chief-menu-item .drawer-ref-icon{color:#9a3412!important}
