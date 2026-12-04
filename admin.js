@@ -57,6 +57,24 @@ async function load(){
  if(unassignedCount)unassignedCount.textContent=unassignedOrders.length;
 }
 
+async function loadCourierChiefs(){
+ const box=document.getElementById('courier-chief-list');if(!box)return;
+ box.innerHTML='<p>Onaylı kuryeler yükleniyor…</p>';
+ const {data,error}=await client.from('profiles').select('id,full_name,phone,is_courier_chief').eq('role','courier').eq('status','approved').order('full_name');
+ if(error){box.innerHTML='<p>Kurye şefliği için Supabase SQL kurulumu gerekli. <code>supabase/courier-chief-management.sql</code> dosyasını çalıştırın. ('+esc(error.message)+')</p>';return}
+ const couriers=data||[];
+ box.innerHTML=couriers.length?couriers.map(p=>'<article class="application courier-chief-row"><div class="applicant-icon">♛</div><div class="applicant-info"><b>'+esc(p.full_name||'Kurye')+'</b><span>'+esc(p.phone||'')+(p.is_courier_chief?' · Şef kurye':'')+'</span></div><div class="app-actions"><button type="button" class="'+(p.is_courier_chief?'reject':'approve')+'" data-chief-id="'+p.id+'" data-chief-next="'+(!p.is_courier_chief)+'">'+(p.is_courier_chief?'Şefliği kaldır':'Şef yap')+'</button></div></article>').join(''):'<p>Onaylı kurye bulunmuyor.</p>';
+}
+document.getElementById('refresh-courier-chiefs')?.addEventListener('click',()=>loadCourierChiefs());
+document.getElementById('courier-chief-list')?.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-chief-id]');if(!b)return;
+ const next=b.dataset.chiefNext==='true';b.disabled=true;
+ const {error}=await client.rpc('admin_set_courier_chief',{p_courier_id:b.dataset.chiefId,p_is_chief:next});
+ if(error){notify('Şeflik kaydedilemedi: '+error.message);b.disabled=false;return}
+ notify(next?'Kurye şef yapıldı.':'Kurye şefliği kaldırıldı.');
+ await loadCourierChiefs();
+});
+
 async function loadCourierShifts(){
  const box=document.getElementById('admin-shift-list');if(!box)return;box.innerHTML='<p>Vardiyalar yükleniyor…</p>';
  const today=new Date();today.setHours(0,0,0,0);const tomorrow=new Date(today);tomorrow.setDate(tomorrow.getDate()+1);
@@ -281,7 +299,7 @@ document.getElementById('courier-presence-list').addEventListener('click',async 
 document.getElementById('refresh-presence')?.addEventListener('click',()=>loadPresence().catch(e=>notify(e.message)));
 document.getElementById('refresh').addEventListener('click',()=>load().then(()=>notify('Panel güncellendi.')).catch(e=>notify(e.message)));
 document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();location.href='index.html'});
-(async()=>{try{const s=await guard();if(s){window.MotoMAXNotifications?.restoreSticky('admin');await Promise.all([load(),loadDispatch(),loadPresence(),loadBreakRequests()]);client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load().catch(e=>notify(e.message))).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},payload=>{if(payload.new)window.MotoMAXNotifications?.order(payload.new,'admin')}).on('postgres_changes',{event:'INSERT',schema:'public',table:'profiles'},payload=>{const p=payload.new;if(p?.role==='courier'||p?.role==='business')window.MotoMAXNotifications?.show('Yeni başvuru', (p.role==='courier'?'Kurye':'İşletme')+' başvurusu yönetici onayı bekliyor.','motomax-profile-'+p.id)}).on('postgres_changes',{event:'*',schema:'public',table:'courier_presence'},()=>loadPresence().catch(e=>notify(e.message))).on('postgres_changes',{event:'*',schema:'public',table:'courier_break_requests'},()=>loadBreakRequests().catch(e=>notify(e.message))).subscribe();setInterval(()=>{loadPresence().catch(()=>{});loadBreakRequests().catch(()=>{})},30000)}}catch(e){notify('Veriler yüklenemedi: '+e.message)}})();
+(async()=>{try{const s=await guard();if(s){window.MotoMAXNotifications?.restoreSticky('admin');await Promise.all([load(),loadDispatch(),loadPresence(),loadBreakRequests(),loadCourierChiefs()]);client.channel('admin-live').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>load().catch(e=>notify(e.message))).on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},payload=>{if(payload.new)window.MotoMAXNotifications?.order(payload.new,'admin')}).on('postgres_changes',{event:'INSERT',schema:'public',table:'profiles'},payload=>{const p=payload.new;if(p?.role==='courier'||p?.role==='business')window.MotoMAXNotifications?.show('Yeni başvuru', (p.role==='courier'?'Kurye':'İşletme')+' başvurusu yönetici onayı bekliyor.','motomax-profile-'+p.id)}).on('postgres_changes',{event:'*',schema:'public',table:'courier_presence'},()=>loadPresence().catch(e=>notify(e.message))).on('postgres_changes',{event:'*',schema:'public',table:'courier_break_requests'},()=>loadBreakRequests().catch(e=>notify(e.message))).subscribe();setInterval(()=>{loadPresence().catch(()=>{});loadBreakRequests().catch(()=>{})},30000)}}catch(e){notify('Veriler yüklenemedi: '+e.message)}})();
 function showFinance(){window.showFinanceOverview?.();window.openFinancePanel?.()}
 document.getElementById('open-finance').addEventListener('click',()=>{document.querySelector('.admin-menu').removeAttribute('open');showFinance()});
 document.getElementById('sidebar-finance')?.addEventListener('click',showFinance);
@@ -301,7 +319,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  const welcome=document.getElementById('overview');
  const metrics=document.querySelector('.metric-grid');
  const workspace=document.getElementById('overview-workspace');
- const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin','service-regions','customer-business','finance-module','notification-center','support-center','reporting-center','access-control','system-settings'].map(id=>document.getElementById(id)).filter(Boolean);
+ const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin','service-regions','customer-business','finance-module','notification-center','support-center','reporting-center','access-control','system-settings','courier-chief-management'].map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
@@ -317,7 +335,8 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   });
   if(dispatchView){loadPresence().catch(e=>notify('Canlı harita yüklenemedi: '+e.message));if(adminMap)setTimeout(()=>adminMap.invalidateSize(true),220)}
   if(id==='order-density'){loadOrderDensity().catch(e=>{document.getElementById('density-map-status').textContent='Harita yüklenemedi: '+e.message;notify('Yoğunluk haritası yüklenemedi: '+e.message)});if(densityMap)setTimeout(()=>densityMap.invalidateSize(),150)}
-  if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
+  if(id==='courier-chief-management')loadCourierChiefs();
+   if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
   if(id==='integrations-admin')loadAdminIntegrations().catch(e=>notify('Entegrasyon talepleri yüklenemedi: '+e.message));
   window.MotoMAXAdminModules?.load(id);
