@@ -77,7 +77,7 @@ Deno.serve(async (request) => {
     return json({ error: "Bu işlem yalnızca onaylı yönetici hesabına açıktır." }, 403);
   }
 
-  let body: { business_name?: unknown; business_address?: unknown; full_name?: unknown; phone?: unknown; password?: unknown };
+  let body: { business_name?: unknown; business_address?: unknown; business_latitude?: unknown; business_longitude?: unknown; full_name?: unknown; phone?: unknown; password?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -89,11 +89,14 @@ Deno.serve(async (request) => {
   const fullName = String(body.full_name ?? "").trim();
   const phone = normalizePhone(body.phone);
   const password = String(body.password ?? "");
+  const latitude = Number(body.business_latitude);
+  const longitude = Number(body.business_longitude);
   if (businessName.length < 2 || businessName.length > 160) return json({ error: "İşletme adı 2–160 karakter olmalıdır." }, 400);
   if (address.length < 5 || address.length > 500) return json({ error: "İşletme adresi 5–500 karakter olmalıdır." }, 400);
   if (fullName.length < 2 || fullName.length > 120) return json({ error: "Yetkili adı 2–120 karakter olmalıdır." }, 400);
   if (!phone) return json({ error: "Telefonu 05xxxxxxxxx biçiminde girin." }, 400);
   if (password.length < 8 || password.length > 72) return json({ error: "Şifre 8–72 karakter olmalıdır." }, 400);
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return json({ error: "İşletme konumunu haritadan seçin." }, 400);
 
   const { data: created, error: createError } = await adminClient.auth.admin.createUser({
     phone,
@@ -112,6 +115,16 @@ Deno.serve(async (request) => {
     return json({ error: status === 409 ? "Bu telefon numarası zaten kayıtlı." : message }, status);
   }
 
+  const { error: locationError } = await adminClient
+    .from("businesses")
+    .update({ latitude, longitude })
+    .eq("profile_id", created.user.id);
+  if (locationError) {
+    console.error("admin-create-business location save failed", locationError.code, locationError.message);
+    await adminClient.auth.admin.deleteUser(created.user.id);
+    return json({ error: "İşletme konumu kaydedilemedi. Veritabanı konum güncellemesini kontrol edin." }, 500);
+  }
+
   const { error: approvalError } = await userClient.rpc("admin_review_application", {
     p_profile_id: created.user.id,
     p_decision: "approved",
@@ -124,6 +137,6 @@ Deno.serve(async (request) => {
 
   return json({
     success: true,
-    business: { id: created.user.id, business_name: businessName, full_name: fullName, phone, address },
+    business: { id: created.user.id, business_name: businessName, full_name: fullName, phone, address, latitude, longitude },
   }, 201);
 });
