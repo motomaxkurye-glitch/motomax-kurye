@@ -14,7 +14,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if public.current_role() <> 'admin' then
+  if public.current_role() is distinct from 'admin'::public.account_role then
     raise exception 'Bu işlem için yönetici yetkisi gerekir';
   end if;
 
