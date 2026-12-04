@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f3f6fb"><meta name="description" content="MotoMAX Kurye operasyon ve teslimat uygulaması">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="courier.css?v=full-redesign-1">
-<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=10"><link rel="stylesheet" href="logo.css?v=1"><link rel="stylesheet" href="courier-chief.css?v=1">
+<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=10"><link rel="stylesheet" href="logo.css?v=1"><link rel="stylesheet" href="courier-chief.css?v=2">
 <title>MotoMAX | Kurye Uygulaması</title>
 </head>
 <body>
@@ -25,6 +25,13 @@
   <article class="courier-stat"><span>Aktif sipariş</span><b id="daily-active-count">—</b><small>Devam eden</small></article>
   <article class="courier-stat"><span>Teslim edilen</span><b id="daily-delivered-count">—</b><small>Bugün tamamlanan</small></article>
   <article class="courier-stat"><span>Bugünkü kazanç</span><b id="daily-earnings">—</b><small>Toplam hakediş</small></article>
+ </div>
+</section>
+<section id="courier-chief-panel" class="courier-card courier-chief-panel" hidden>
+ <div class="chief-panel-heading"><div><p class="eyebrow">EKİP OPERASYONU</p><h2>Şef Kurye Araçları</h2><p>Çevrimiçi kuryelerin iş yükünü görüntüle, yeni veya henüz alınmamış siparişleri dağıt.</p></div><button id="chief-operations-refresh" class="orders-filter-refresh" type="button" aria-label="Şef operasyonlarını yenile">↻</button></div>
+ <div class="chief-ops-grid">
+  <section class="chief-ops-block"><h3>Kurye durumu</h3><div id="chief-courier-list"><p class="empty-tasks">Ekip bilgisi yükleniyor…</p></div></section>
+  <section class="chief-ops-block"><h3>Atama bekleyen siparişler</h3><p class="chief-privacy-note">Müşterinin telefon ve adres bilgileri bu ekranda gösterilmez. Yalnızca yeni veya kurye tarafından alınmamış siparişler atanabilir.</p><div id="chief-order-list"><p class="empty-tasks">Siparişler yükleniyor…</p></div></section>
  </div>
 </section>
 <section class="courier-card courier-workspace">
@@ -55,13 +62,6 @@
   <section class="pool-inner" id="pool-card"><div class="pool-heading"><div><p class="eyebrow">YENİ GÖREVLER</p><h3>Sipariş havuzu</h3><p>Uygun siparişleri görüntüle</p></div><button id="pool-refresh" class="approve" type="button">↻ Yenile</button></div><div id="pool-list">Havuz yükleniyor…</div></section>
  </div>
 </section>
-<section id="courier-chief-panel" class="courier-card courier-chief-panel" hidden>
- <div class="chief-panel-heading"><div><p class="eyebrow">EKİP OPERASYONU</p><h2>Şef Kurye Araçları</h2><p>Çevrimiçi kuryelerin iş yükünü görüntüle, yeni veya henüz alınmamış siparişleri dağıt.</p></div><button id="chief-operations-refresh" class="orders-filter-refresh" type="button" aria-label="Şef operasyonlarını yenile">↻</button></div>
- <div class="chief-ops-grid">
-  <section class="chief-ops-block"><h3>Kurye durumu</h3><div id="chief-courier-list"><p class="empty-tasks">Ekip bilgisi yükleniyor…</p></div></section>
-  <section class="chief-ops-block"><h3>Atama bekleyen siparişler</h3><p class="chief-privacy-note">Müşterinin telefon ve adres bilgileri bu ekranda gösterilmez. Yalnızca yeni veya kurye tarafından alınmamış siparişler atanabilir.</p><div id="chief-order-list"><p class="empty-tasks">Siparişler yükleniyor…</p></div></section>
- </div>
-</section>
 <footer>© 2026 MotoMAX Kurye <span>·</span> Güvenli teslimat, güçlü ekip.</footer>
 </main>
 
@@ -76,6 +76,7 @@
  </div>
  <div class="drawer-reference-menu">
   <button type="button" class="drawer-ref-item" data-drawer-tab="orders"><span class="drawer-ref-icon">▤</span><b>Siparişler</b><span class="drawer-ref-arrow">›</span></button>
+  <button type="button" class="drawer-ref-item courier-chief-menu-item" data-drawer-tab="chief" id="courier-chief-menu-item" hidden><span class="drawer-ref-icon">♛</span><b>Şef Paneli</b><span class="drawer-ref-arrow">›</span></button>
   <details class="drawer-ref-item-details" id="courier-history-box"><summary><span class="drawer-ref-icon">◷</span><b>Geçmiş siparişler</b><span class="drawer-ref-arrow">⌄</span></summary><div class="history-filters"><label for="courier-history-date">Tarih</label><input id="courier-history-date" type="date"><label for="courier-history-status">Durum</label><select id="courier-history-status"><option value="all">Tümü</option><option value="delivered">Teslim edildi</option><option value="cancelled">İptal edildi</option></select><button id="courier-history-filter" class="report-date-button" type="button">Filtrele</button><button id="courier-history-reset" class="report-date-button secondary" type="button">Sıfırla</button></div><div id="courier-history-summary" class="report-subnote"></div><div id="courier-history-list"><p class="empty-tasks">Geçmiş siparişlerini görmek için aç.</p></div></details>
   <details class="drawer-ref-item-details" id="courier-break-box"><summary><span class="drawer-ref-icon">☕</span><b>Mola yönetimi</b><span class="drawer-ref-arrow">⌄</span></summary><div class="break-content"><p id="break-state" class="break-state">Mola durumun kontrol ediliyor…</p><div class="break-request-row"><label for="break-duration">Mola süresi</label><select id="break-duration"><option value="5">5 dakika</option><option value="15">15 dakika</option><option value="45">45 dakika</option></select><button id="request-break" class="task-action" type="button">Mola talep et</button></div><p class="break-note">Talebin yönetici tarafından onaylanmadan molan başlamaz.</p></div></details>
   <details class="drawer-ref-item-details" id="courier-reports-box"><summary><span class="drawer-ref-icon">▥</span><b>Raporlarım</b><span class="drawer-ref-arrow">⌄</span></summary><div class="reports-content">
@@ -98,7 +99,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=chief-operations-1"></script>
+<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=chief-operations-2"></script>
 <script>
 (()=>{const n=document.getElementById('courier-greeting-name'),name=document.getElementById('courier-name');const sync=()=>{if(n&&name)n.textContent=name.textContent.trim()||'Kurye'};new MutationObserver(sync).observe(name,{childList:true,subtree:true,characterData:true});sync();const date=document.getElementById('courier-today-label');if(date)date.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});document.getElementById('courier-open-status')?.addEventListener('click',()=>document.getElementById('courier-menu-open')?.click());document.querySelectorAll('[data-open-drawer]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('courier-menu-open')?.click();setTimeout(()=>{const d=document.getElementById(b.dataset.openDrawer);if(d)d.open=true},80)}));})();
 </script>
