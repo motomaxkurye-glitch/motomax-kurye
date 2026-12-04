@@ -3,6 +3,27 @@ const client=window.supabase?.createClient(window.MOTOMAX_SUPABASE_URL,window.MO
 function notify(m){toast.textContent=m;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),3500)}
 function statusText(s){return ({new:'Yeni',assigned:'Kurye atandı',picked_up:'Kurye aldı',delivered:'Teslim edildi',cancelled:'İptal'})[s]||s}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let businessPickerMap=null,businessPickerMarker=null;
+function setBusinessPickerPoint(latlng){
+ const lat=Number(latlng.lat),lng=Number(latlng.lng);
+ document.getElementById('new-business-latitude').value=lat.toFixed(7);
+ document.getElementById('new-business-longitude').value=lng.toFixed(7);
+ if(!businessPickerMarker)businessPickerMarker=L.marker([lat,lng],{draggable:true}).addTo(businessPickerMap).on('dragend',e=>setBusinessPickerPoint(e.target.getLatLng()));
+ else businessPickerMarker.setLatLng([lat,lng]);
+ document.getElementById('new-business-map-status').textContent='Seçilen konum: '+lat.toFixed(5)+', '+lng.toFixed(5);
+}
+async function initNewBusinessMap(){
+ const element=document.getElementById('new-business-map');
+ if(!element)return;
+ const ready=await ensureMotoMaxLeaflet();
+ if(!ready){document.getElementById('new-business-map-status').textContent='Harita yüklenemedi. İnternet bağlantısını kontrol edip tekrar açın.';return}
+ if(!businessPickerMap){
+  businessPickerMap=L.map(element).setView([37.887,41.132],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(businessPickerMap);
+  businessPickerMap.on('click',event=>setBusinessPickerPoint(event.latlng));
+ }
+ setTimeout(()=>businessPickerMap.invalidateSize(true),180);
+}
 let motoMaxLeafletPromise=null;
 function ensureMotoMaxLeaflet(){
  if(window.L)return Promise.resolve(true);
@@ -312,14 +333,17 @@ document.getElementById('create-business-form')?.addEventListener('submit',async
  const phone=document.getElementById('new-business-phone').value.trim();
  const address=document.getElementById('new-business-address').value.trim();
  const password=document.getElementById('new-business-password').value;
+ const businessLatitude=Number(document.getElementById('new-business-latitude').value);
+ const businessLongitude=Number(document.getElementById('new-business-longitude').value);
+ if(!document.getElementById('new-business-latitude').value||!document.getElementById('new-business-longitude').value||!Number.isFinite(businessLatitude)||!Number.isFinite(businessLongitude)){notify('İşletmeyi kaydetmeden önce haritadan konum seçin.');return}
  button.disabled=true;button.textContent='Kaydediliyor…';
- const {error}=await client.functions.invoke('admin-create-business',{body:{business_name:businessName,business_address:address,full_name:fullName,phone,password}});
+ const {error}=await client.functions.invoke('admin-create-business',{body:{business_name:businessName,business_address:address,business_latitude:businessLatitude,business_longitude:businessLongitude,full_name:fullName,phone,password}});
  if(error){
   let message=error.message||'İşletme eklenemedi.';
   try{const payload=await error.context?.json();if(payload?.error)message=payload.error}catch{}
   notify(message);button.disabled=false;button.textContent='İşletmeyi kaydet';return;
  }
- form.reset();notify('İşletme kaydedildi; telefon ve şifreyle giriş yapabilir.');
+ form.reset();document.getElementById('new-business-latitude').value='';document.getElementById('new-business-longitude').value='';if(businessPickerMarker){businessPickerMap.removeLayer(businessPickerMarker);businessPickerMarker=null}document.getElementById('new-business-map-status').textContent='Haritadan konum seçilmedi.';notify('İşletme ve harita konumu kaydedildi; telefon ve şifreyle giriş yapabilir.');
  button.disabled=false;button.textContent='İşletmeyi kaydet';
  await loadBusinesses();
 });
@@ -390,6 +414,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   if(id==='order-density'){loadOrderDensity().catch(e=>{document.getElementById('density-map-status').textContent='Harita yüklenemedi: '+e.message;notify('Yoğunluk haritası yüklenemedi: '+e.message)});if(densityMap)setTimeout(()=>densityMap.invalidateSize(),150)}
   if(id==='courier-chief-management')loadCourierChiefs();
   if(id==='businesses')loadBusinesses();
+  if(id==='create-business'){initNewBusinessMap();}
    if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
   if(id==='integrations-admin')loadAdminIntegrations().catch(e=>notify('Entegrasyon talepleri yüklenemedi: '+e.message));
