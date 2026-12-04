@@ -94,7 +94,30 @@ function updateGpsDetail(coords=null,label=''){const el=document.getElementById(
 function updateBattery(){const label=document.getElementById('battery-label');if(label)label.textContent='Pil: '+(batteryValue()==null?'Bilgi yok':'%'+batteryValue())}
 async function getBattery(){if(!navigator.getBattery){batteryLevel=null;updateBattery();return}try{batteryManager=await navigator.getBattery();batteryLevel=batteryManager.level;batteryManager.addEventListener('levelchange',async()=>{batteryLevel=batteryManager.level;updateBattery();if(isOnline&&navigator.geolocation)navigator.geolocation.getCurrentPosition(pos=>sendPresence(true,pos.coords).catch(()=>{}),()=>{}, {maximumAge:10000})});updateBattery()}catch{batteryLevel=null;updateBattery()}}
 function stopPresenceWatch(){if(presenceWatch!==null)navigator.geolocation.clearWatch(presenceWatch);presenceWatch=null}
-function setAvailabilityUi(){const button=document.getElementById('availability-toggle');const status=activeBreakUntil&&new Date(activeBreakUntil).getTime()>Date.now()?'Moladasın':(adminBlocked?'Yönetici tarafından kapatıldı':(isOnline?'Çevrimiçisin':'Çevrimdışısın'));const label=document.getElementById('availability-label');if(label)label.textContent=status;const profileStatus=document.getElementById('courier-profile-availability');if(profileStatus)profileStatus.textContent=status;const summary=document.getElementById('availability-summary');if(summary)summary.textContent=status;const help=document.getElementById('availability-help');if(help)help.textContent=adminBlocked?'Tekrar çevrimiçi olmak için yöneticinle iletişime geç.':(activeBreakUntil&&new Date(activeBreakUntil).getTime()>Date.now()?'Mola bitince tekrar çevrimiçi olabilirsin.':(isOnline?'Konumun yöneticine iletiliyor. İstediğin zaman çevrimdışı olabilirsin.':'Sipariş alabilmek için çevrimiçi ol ve konum izni ver.'));if(button){button.textContent='Müsaitim';button.hidden=isOnline||adminBlocked;button.disabled=isOnline||adminBlocked;button.classList.toggle('secondary',false)}}
+function setAvailabilityUi(){
+ const button=document.getElementById('availability-toggle');
+ const onBreak=!!(activeBreakUntil&&new Date(activeBreakUntil).getTime()>Date.now());
+ const status=onBreak?'Moladasın':(adminBlocked?'Yönetici tarafından kapatıldı':(isOnline?'Çevrimiçisin':'Çevrimdışısın'));
+ const label=document.getElementById('availability-label');
+ if(label)label.textContent=status;
+ const profileStatus=document.getElementById('courier-profile-availability');
+ if(profileStatus)profileStatus.textContent=status;
+ const summary=document.getElementById('availability-summary');
+ if(summary)summary.textContent=status;
+ const help=document.getElementById('availability-help');
+ if(help)help.textContent=adminBlocked?'Tekrar çevrimiçi olmak için yöneticinle iletişime geç.':(onBreak?'Mola bitince tekrar çevrimiçi olabilirsin.':(isOnline?'Konumun yöneticine iletiliyor. İstediğin zaman çevrimdışı olabilirsin.':'Sipariş alabilmek için çevrimiçi ol ve konum izni ver.'));
+ const switchVisual=document.querySelector('.drawer-switch-visual');
+ const activeCard=document.querySelector('.drawer-active-card');
+ const online=!!isOnline&&!adminBlocked&&!onBreak;
+ if(switchVisual){
+  switchVisual.classList.toggle('drawer-switch-on',online);
+  switchVisual.setAttribute('aria-pressed',String(online));
+  switchVisual.setAttribute('aria-label',online?'Çevrimdışı ol':'Çevrimiçi ol');
+  switchVisual.setAttribute('aria-disabled',String(adminBlocked));
+ }
+ if(activeCard)activeCard.classList.toggle('drawer-online',online);
+ if(button){button.textContent='Müsaitim';button.hidden=isOnline||adminBlocked;button.disabled=isOnline||adminBlocked;button.classList.toggle('secondary',false)}
+}
 document.getElementById('availability-toggle')?.addEventListener('click',()=>goOnline());
 function startPresenceTracking(){if(!navigator.geolocation){notify('GPS bu cihazda desteklenmiyor. Aktiflik korunuyor ancak konum alınamıyor.');return}stopPresenceWatch();navigator.geolocation.getCurrentPosition(async pos=>{if(!isOnline||adminBlocked)return;lastGpsCoords=pos.coords;updateCourierMapArrow(pos.coords);try{await sendPresence(true,pos.coords);updateGpsDetail(pos.coords)}catch(e){notify('Aktiflik kaydedildi ancak konum gönderilemedi: '+e.message)}},e=>{updateGpsDetail(null,'GPS: Konum izni bekleniyor');notify('Çevrimiçi durumun korunuyor. Konum için GPS izni gerekli: '+e.message)},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});presenceWatch=navigator.geolocation.watchPosition(async p=>{if(!isOnline||adminBlocked)return;const now=Date.now();if(now-lastPresenceAt<15000)return;lastPresenceAt=now;lastGpsCoords=p.coords;updateCourierMapArrow(p.coords);updateGpsDetail(p.coords);try{await sendPresence(true,p.coords)}catch(e){notify('Konum güncellenemedi: '+e.message)}},e=>{updateGpsDetail(null,'GPS: Bağlantı bekleniyor');notify('Çevrimiçi durumun korunuyor ancak GPS bağlantısı kesildi: '+e.message)},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
 async function goOnline(){if(isOnline)return;if(adminBlocked){notify('Yönetici çevrimiçi olmanı kapattı. Yöneticiyle iletişime geç.');return;}if(!navigator.geolocation){notify('Bu cihaz GPS konumunu desteklemiyor.');return}notify('Konum izni bekleniyor…');navigator.geolocation.getCurrentPosition(async pos=>{try{lastGpsCoords=pos.coords;updateCourierMapArrow(pos.coords);await sendPresence(true,pos.coords);isOnline=true;setAvailabilityUi();updateGpsDetail(pos.coords);startPresenceTracking();notify('Çevrimiçi oldun. Aktiflik kaydedildi, konum paylaşımı başladı.')}catch(e){notify(e.message)}},e=>notify('Konum izni gerekli: '+e.message),{enableHighAccuracy:true,timeout:20000,maximumAge:0})}
