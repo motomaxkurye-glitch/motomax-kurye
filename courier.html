@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f3f6fb"><meta name="description" content="MotoMAX Kurye operasyon ve teslimat uygulaması">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="courier.css?v=full-redesign-1">
-<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=10"><link rel="stylesheet" href="logo.css?v=1">
+<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=10"><link rel="stylesheet" href="logo.css?v=1"><link rel="stylesheet" href="courier-chief.css?v=1">
 <title>MotoMAX | Kurye Uygulaması</title>
 </head>
 <body>
@@ -55,6 +55,13 @@
   <section class="pool-inner" id="pool-card"><div class="pool-heading"><div><p class="eyebrow">YENİ GÖREVLER</p><h3>Sipariş havuzu</h3><p>Uygun siparişleri görüntüle</p></div><button id="pool-refresh" class="approve" type="button">↻ Yenile</button></div><div id="pool-list">Havuz yükleniyor…</div></section>
  </div>
 </section>
+<section id="courier-chief-panel" class="courier-card courier-chief-panel" hidden>
+ <div class="chief-panel-heading"><div><p class="eyebrow">EKİP OPERASYONU</p><h2>Şef Kurye Araçları</h2><p>Çevrimiçi kuryelerin iş yükünü görüntüle, yeni veya henüz alınmamış siparişleri dağıt.</p></div><button id="chief-operations-refresh" class="orders-filter-refresh" type="button" aria-label="Şef operasyonlarını yenile">↻</button></div>
+ <div class="chief-ops-grid">
+  <section class="chief-ops-block"><h3>Kurye durumu</h3><div id="chief-courier-list"><p class="empty-tasks">Ekip bilgisi yükleniyor…</p></div></section>
+  <section class="chief-ops-block"><h3>Atama bekleyen siparişler</h3><p class="chief-privacy-note">Müşterinin telefon ve adres bilgileri bu ekranda gösterilmez. Yalnızca yeni veya kurye tarafından alınmamış siparişler atanabilir.</p><div id="chief-order-list"><p class="empty-tasks">Siparişler yükleniyor…</p></div></section>
+ </div>
+</section>
 <footer>© 2026 MotoMAX Kurye <span>·</span> Güvenli teslimat, güçlü ekip.</footer>
 </main>
 
@@ -91,7 +98,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=map-visible-fix-1"></script>
+<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=chief-operations-1"></script>
 <script>
 (()=>{const n=document.getElementById('courier-greeting-name'),name=document.getElementById('courier-name');const sync=()=>{if(n&&name)n.textContent=name.textContent.trim()||'Kurye'};new MutationObserver(sync).observe(name,{childList:true,subtree:true,characterData:true});sync();const date=document.getElementById('courier-today-label');if(date)date.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});document.getElementById('courier-open-status')?.addEventListener('click',()=>document.getElementById('courier-menu-open')?.click());document.querySelectorAll('[data-open-drawer]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('courier-menu-open')?.click();setTimeout(()=>{const d=document.getElementById(b.dataset.openDrawer);if(d)d.open=true},80)}));})();
 </script>
