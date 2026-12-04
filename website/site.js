@@ -20,3 +20,13 @@ if('IntersectionObserver'in window){
  }),{threshold:.12});
  revealItems.forEach(item=>observer.observe(item));
 }else revealItems.forEach(item=>item.classList.add('is-visible'));
+
+document.querySelectorAll('[data-auth-mode]').forEach(link=>link.addEventListener('click',()=>{
+ const mode=link.dataset.authMode;
+ const type=document.getElementById('account-type');
+ if(mode==='register'&&type&&link.dataset.accountType){
+  type.value=link.dataset.accountType;
+  type.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ document.querySelector('[data-mode="'+mode+'"]')?.click();
+}));
