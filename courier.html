@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f3f6fb"><meta name="description" content="MotoMAX Kurye operasyon ve teslimat uygulaması">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="courier.css?v=full-redesign-1">
-<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=10"><link rel="stylesheet" href="logo.css?v=1"><link rel="stylesheet" href="courier-chief.css?v=3">
+<link rel="stylesheet" href="courier-v2.css?v=1"><link rel="stylesheet" href="courier-v3.css?v=10"><link rel="stylesheet" href="logo.css?v=1"><link rel="stylesheet" href="courier-chief.css?v=4">
 <title>MotoMAX | Kurye Uygulaması</title>
 </head>
 <body>
@@ -90,18 +90,33 @@
 </div>
 <dialog id="courier-chief-dialog" class="courier-chief-dialog" aria-labelledby="chief-dialog-title">
  <div class="chief-dialog-shell">
-  <header class="chief-dialog-heading"><div><p class="eyebrow">EKİP TAKİBİ</p><h2 id="chief-dialog-title">Şef Paneli</h2><p id="chief-live-summary" role="status">Kurye konumları yükleniyor…</p></div><button id="chief-dialog-close" class="chief-dialog-close" type="button" aria-label="Şef panelini kapat">×</button></header>
-  <div id="chief-live-map" role="region" aria-label="Çevrim içi kuryelerin canlı konum haritası"></div>
-  <div class="chief-live-footer"><span id="chief-live-count">Konum güncellenmesi bekleniyor</span><button id="chief-map-refresh" class="report-date-button" type="button">Yenile</button></div>
-  <div id="chief-live-roster"><p class="chief-empty">Ekip bilgisi yükleniyor…</p></div>
-  <p class="chief-map-note">Konum yalnızca çevrim içi olan ve mola durumunda bulunmayan kuryeler için gösterilir. Harita 30 saniyede bir yenilenir.</p>
+  <header class="chief-dialog-heading"><div><p class="eyebrow">EKİP OPERASYONU</p><h2 id="chief-dialog-title">Şef Paneli</h2><p id="chief-live-summary" role="status">Kurye ve paket bilgileri yükleniyor…</p></div><button id="chief-dialog-close" class="chief-dialog-close" type="button" aria-label="Şef panelini kapat">×</button></header>
+  <nav class="chief-layer-tabs" role="tablist" aria-label="Şef paneli bölümleri">
+   <button class="chief-layer-tab active" type="button" role="tab" aria-selected="true" data-chief-layer="team">1 · Ekip Takibi</button>
+   <button class="chief-layer-tab" type="button" role="tab" aria-selected="false" data-chief-layer="packages">2 · Paketler</button>
+   <button class="chief-layer-tab" type="button" role="tab" aria-selected="false" data-chief-layer="status">3 · Kurye Durumu</button>
+  </nav>
+  <section class="chief-layer active" id="chief-layer-team" data-chief-layer-panel="team">
+   <div id="chief-live-map" role="region" aria-label="Çevrim içi kuryelerin canlı konum haritası"></div>
+   <div class="chief-live-footer"><span id="chief-live-count">Konum güncellenmesi bekleniyor</span><button id="chief-map-refresh" class="report-date-button" type="button">Yenile</button></div>
+   <div id="chief-live-roster"><p class="chief-empty">Ekip bilgisi yükleniyor…</p></div>
+   <p class="chief-map-note">Konum yalnızca çevrim içi olan ve mola durumunda bulunmayan kuryeler için gösterilir. Açık panel 30 saniyede bir yenilenir.</p>
+  </section>
+  <section class="chief-layer" id="chief-layer-packages" data-chief-layer-panel="packages" hidden>
+   <p class="chief-map-note">Paketin teslimat adresi ve mevcut kuryesi gösterilir. Kurye değişikliği yalnızca kurye paketi almadan önce yapılabilir.</p>
+   <div id="chief-package-list"><p class="chief-empty">Paket bilgisi yükleniyor…</p></div>
+  </section>
+  <section class="chief-layer" id="chief-layer-status" data-chief-layer-panel="status" hidden>
+   <p class="chief-map-note">Kurye pili ve mola talepleri. Mola taleplerinin onayı yönetici panelinde kalır.</p>
+   <div id="chief-status-list"><p class="chief-empty">Kurye bilgisi yükleniyor…</p></div>
+  </section>
  </div>
 </dialog>
-<dialog id="courier-payment-dialog" class="courier-payment-dialog"><form id="courier-payment-form"><p class="eyebrow">TESLİMAT ONAYI</p><h2>Ödeme türünü seç</h2><p class="courier-payment-help">Siparişi teslim etmeden önce müşterinin yaptığı ödemeyi işaretle.</p><label for="courier-final-payment">Ödeme yöntemi</label><select id="courier-final-payment" required><option value="cash">Nakit</option><option value="card">Kredi kartı</option></select><div class="courier-payment-actions"><button id="courier-payment-cancel" type="button">Vazgeç</button><button id="courier-payment-confirm" type="submit">Teslimatı tamamla</button></div></form></dialog>
+<dialog id="courier-payment-dialog" class="courier-payment-dialog"><form id="courier-payment-form"><p class="eyebrow">TESLİMAT ONAYI</p><h2>Tutar ve ödeme</h2><p class="courier-payment-help">Teslimattaki gerçek sipariş tutarını ve müşterinin ödeme türünü gir.</p><label for="courier-final-price">Sipariş tutarı (₺)</label><input id="courier-final-price" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" required><label for="courier-final-payment">Ödeme türü</label><select id="courier-final-payment" required><option value="cash">Nakit</option><option value="card">Kredi kartı</option><option value="online">Online</option></select><div class="courier-payment-actions"><button id="courier-payment-cancel" type="button">Vazgeç</button><button id="courier-payment-confirm" type="submit">Teslimatı tamamla</button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=chief-map-1"></script>
+<script src="supabase-config.js"></script><script src="notifications.js?v=push-2"></script><script src="courier.js?v=chief-layers-1"></script>
 <script>
 (()=>{const n=document.getElementById('courier-greeting-name'),name=document.getElementById('courier-name');const sync=()=>{if(n&&name)n.textContent=name.textContent.trim()||'Kurye'};new MutationObserver(sync).observe(name,{childList:true,subtree:true,characterData:true});sync();const date=document.getElementById('courier-today-label');if(date)date.textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});document.getElementById('courier-open-status')?.addEventListener('click',()=>document.getElementById('courier-menu-open')?.click());document.querySelectorAll('[data-open-drawer]').forEach(b=>b.addEventListener('click',()=>{document.getElementById('courier-menu-open')?.click();setTimeout(()=>{const d=document.getElementById(b.dataset.openDrawer);if(d)d.open=true},80)}));})();
 </script>
