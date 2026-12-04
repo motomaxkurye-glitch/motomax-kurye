@@ -27,13 +27,6 @@
   <article class="courier-stat"><span>Bugünkü kazanç</span><b id="daily-earnings">—</b><small>Toplam hakediş</small></article>
  </div>
 </section>
-<section id="courier-chief-panel" class="courier-card courier-chief-panel" hidden>
- <div class="chief-panel-heading"><div><p class="eyebrow">EKİP OPERASYONU</p><h2>Şef Kurye Araçları</h2><p>Çevrimiçi kuryelerin iş yükünü görüntüle, yeni veya henüz alınmamış siparişleri dağıt.</p></div><button id="chief-operations-refresh" class="orders-filter-refresh" type="button" aria-label="Şef operasyonlarını yenile">↻</button></div>
- <div class="chief-ops-grid">
-  <section class="chief-ops-block"><h3>Kurye durumu</h3><div id="chief-courier-list"><p class="empty-tasks">Ekip bilgisi yükleniyor…</p></div></section>
-  <section class="chief-ops-block"><h3>Atama bekleyen siparişler</h3><p class="chief-privacy-note">Müşterinin telefon ve adres bilgileri bu ekranda gösterilmez. Yalnızca yeni veya kurye tarafından alınmamış siparişler atanabilir.</p><div id="chief-order-list"><p class="empty-tasks">Siparişler yükleniyor…</p></div></section>
- </div>
-</section>
 <section class="courier-card courier-workspace">
  <div class="courier-workspace-top"><div class="section-title"><div><p class="eyebrow">TESLİMAT YÖNETİMİ</p><h2>Görevlerin</h2><p class="workspace-subtitle">Siparişlerini takip et ve teslimat adımlarını güncelle.</p></div></div></div>
  <nav class="courier-tabs" aria-label="Kurye bölümleri">
@@ -95,6 +88,15 @@
  <span id="assigned-count">0</span><span id="picked-count">0</span><span id="delivered-count">0</span>
  <span id="courier-menu-four"></span>
 </div>
+<dialog id="courier-chief-dialog" class="courier-chief-dialog" aria-labelledby="chief-dialog-title">
+ <div class="chief-dialog-shell">
+  <header class="chief-dialog-heading"><div><p class="eyebrow">EKİP TAKİBİ</p><h2 id="chief-dialog-title">Şef Paneli</h2><p id="chief-live-summary" role="status">Kurye konumları yükleniyor…</p></div><button id="chief-dialog-close" class="chief-dialog-close" type="button" aria-label="Şef panelini kapat">×</button></header>
+  <div id="chief-live-map" role="region" aria-label="Çevrim içi kuryelerin canlı konum haritası"></div>
+  <div class="chief-live-footer"><span id="chief-live-count">Konum güncellenmesi bekleniyor</span><button id="chief-map-refresh" class="report-date-button" type="button">Yenile</button></div>
+  <div id="chief-live-roster"><p class="chief-empty">Ekip bilgisi yükleniyor…</p></div>
+  <p class="chief-map-note">Konum yalnızca çevrim içi olan ve mola durumunda bulunmayan kuryeler için gösterilir. Harita 30 saniyede bir yenilenir.</p>
+ </div>
+</dialog>
 <dialog id="courier-payment-dialog" class="courier-payment-dialog"><form id="courier-payment-form"><p class="eyebrow">TESLİMAT ONAYI</p><h2>Ödeme türünü seç</h2><p class="courier-payment-help">Siparişi teslim etmeden önce müşterinin yaptığı ödemeyi işaretle.</p><label for="courier-final-payment">Ödeme yöntemi</label><select id="courier-final-payment" required><option value="cash">Nakit</option><option value="card">Kredi kartı</option></select><div class="courier-payment-actions"><button id="courier-payment-cancel" type="button">Vazgeç</button><button id="courier-payment-confirm" type="submit">Teslimatı tamamla</button></div></form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
