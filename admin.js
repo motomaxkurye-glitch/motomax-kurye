@@ -273,6 +273,59 @@ document.getElementById('courier-presence-list')?.addEventListener('click',e=>{
 });
 document.getElementById('retry-courier-presence')?.addEventListener('click',()=>loadPresence());
 
+async function loadBusinesses(){
+ const box=document.getElementById('business-list');
+ if(!box)return;
+ box.innerHTML='<p>İşletmeler yükleniyor…</p>';
+ try{
+  const {data:businesses,error}=await client.from('businesses').select('id,profile_id,business_name,address,created_at').order('created_at',{ascending:false});
+  if(error)throw error;
+  const ids=(businesses||[]).map(x=>x.profile_id).filter(Boolean);
+  let profiles=[];
+  if(ids.length){
+   const result=await client.from('profiles').select('id,full_name,phone,status').in('id',ids);
+   if(result.error)throw result.error;
+   profiles=result.data||[];
+  }
+  const byId=Object.fromEntries(profiles.map(p=>[p.id,p]));
+  box.innerHTML=businesses?.length?businesses.map(b=>{
+   const p=byId[b.profile_id]||{};
+   const status=p.status==='approved'?'Aktif':(p.status==='pending'?'Onay bekliyor':(p.status==='rejected'?'Reddedildi':'Hesap bilgisi yok'));
+   return '<article class="application business-admin-row" data-business-name="'+esc((b.business_name||'').toLocaleLowerCase('tr-TR'))+'" data-business-phone="'+esc(p.phone||'')+'"><div class="applicant-info"><b>'+esc(b.business_name||'İşletme')+'</b><span>'+esc(b.address||'Adres girilmemiş')+'</span><small>Yetkili: '+esc(p.full_name||'—')+' · Telefon: '+esc(p.phone||'—')+' · Durum: '+status+'</small></div><small>Eklenme: '+(b.created_at?new Date(b.created_at).toLocaleDateString('tr-TR'):'—')+'</small></article>';
+  }).join(''):'<p>Henüz işletme kaydı bulunmuyor.</p>';
+  filterBusinesses();
+ }catch(error){
+  box.innerHTML='<p>İşletmeler yüklenemedi: '+esc(error.message||'Veritabanı bağlantısını kontrol edin.')+'</p>';
+ }
+}
+function filterBusinesses(){
+ const query=(document.getElementById('business-search')?.value||'').trim().toLocaleLowerCase('tr-TR');
+ document.querySelectorAll('.business-admin-row').forEach(row=>{
+  row.hidden=!(row.dataset.businessName||'').includes(query)||(query&&!((row.dataset.businessPhone||'').includes(query)));
+ });
+}
+document.getElementById('create-business-form')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget,button=document.getElementById('create-business-submit');
+ const businessName=document.getElementById('new-business-name').value.trim();
+ const fullName=document.getElementById('new-business-owner').value.trim();
+ const phone=document.getElementById('new-business-phone').value.trim();
+ const address=document.getElementById('new-business-address').value.trim();
+ const password=document.getElementById('new-business-password').value;
+ button.disabled=true;button.textContent='Kaydediliyor…';
+ const {error}=await client.functions.invoke('admin-create-business',{body:{business_name:businessName,business_address:address,full_name:fullName,phone,password}});
+ if(error){
+  let message=error.message||'İşletme eklenemedi.';
+  try{const payload=await error.context?.json();if(payload?.error)message=payload.error}catch{}
+  notify(message);button.disabled=false;button.textContent='İşletmeyi kaydet';return;
+ }
+ form.reset();notify('İşletme kaydedildi; telefon ve şifreyle giriş yapabilir.');
+ button.disabled=false;button.textContent='İşletmeyi kaydet';
+ await loadBusinesses();
+});
+document.getElementById('refresh-businesses')?.addEventListener('click',()=>loadBusinesses());
+document.getElementById('business-search')?.addEventListener('input',filterBusinesses);
+
 document.getElementById('create-courier-form')?.addEventListener('submit',async event=>{
  event.preventDefault();
  const form=event.currentTarget;
@@ -319,7 +372,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
  const welcome=document.getElementById('overview');
  const metrics=document.querySelector('.metric-grid');
  const workspace=document.getElementById('overview-workspace');
- const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin','service-regions','customer-business','finance-module','notification-center','support-center','reporting-center','access-control','system-settings','courier-chief-management'].map(id=>document.getElementById(id)).filter(Boolean);
+ const panels=['applications','dispatch','live-map','order-density','breaks','assignments','orders','courier-performance','shifts','integrations-admin','service-regions','customer-business','finance-module','notification-center','support-center','reporting-center','access-control','system-settings','courier-chief-management','businesses','create-business'].map(id=>document.getElementById(id)).filter(Boolean);
  function showPanel(id){
   const overview=id==='overview';
   if(welcome)welcome.hidden=!overview;
@@ -336,6 +389,7 @@ document.getElementById('sidebar-business-accounts')?.addEventListener('click',(
   if(dispatchView){loadPresence().catch(e=>notify('Canlı harita yüklenemedi: '+e.message));if(adminMap)setTimeout(()=>adminMap.invalidateSize(true),220)}
   if(id==='order-density'){loadOrderDensity().catch(e=>{document.getElementById('density-map-status').textContent='Harita yüklenemedi: '+e.message;notify('Yoğunluk haritası yüklenemedi: '+e.message)});if(densityMap)setTimeout(()=>densityMap.invalidateSize(),150)}
   if(id==='courier-chief-management')loadCourierChiefs();
+  if(id==='businesses')loadBusinesses();
    if(id==='courier-performance')loadCourierPerformance().catch(e=>notify('Performans verileri yüklenemedi: '+e.message));
   if(id==='shifts')loadCourierShifts().catch(e=>notify('Vardiyalar yüklenemedi: '+e.message));
   if(id==='integrations-admin')loadAdminIntegrations().catch(e=>notify('Entegrasyon talepleri yüklenemedi: '+e.message));
