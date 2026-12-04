@@ -89,12 +89,14 @@ Deno.serve(async (request) => {
 
   // handle_new_user creates the profile as pending; the trusted admin function
   // immediately marks this administrator-created courier as approved.
-  const { error: approvalError } = await adminClient
+  const { data: approvedProfile, error: approvalError } = await adminClient
     .from("profiles")
     .update({ status: "approved", updated_at: new Date().toISOString() })
     .eq("id", created.user.id)
-    .eq("role", "courier");
-  if (approvalError) {
+    .eq("role", "courier")
+    .select("id")
+    .maybeSingle();
+  if (approvalError || !approvedProfile) {
     await adminClient.auth.admin.deleteUser(created.user.id);
     return json({ error: "Kurye profili onaylanamadı; hesap geri alındı." }, 500);
   }
