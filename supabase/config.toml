@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.yemeksepeti-webhook]
 verify_jwt = false
+
+[functions.send-customer-tracking-sms]
+verify_jwt = false
