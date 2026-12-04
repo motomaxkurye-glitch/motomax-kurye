@@ -6,7 +6,9 @@ alter table public.motomax_pricing
   check (business_included_km >= 0);
 
 update public.motomax_pricing
-set business_included_km = 5
+set business_included_km = 5,
+    business_extra_km_fee = 15,
+    updated_at = now()
 where id = 1;
 
 create or replace function public.apply_motomax_order_pricing()
