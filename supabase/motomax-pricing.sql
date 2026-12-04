@@ -17,7 +17,7 @@ create table if not exists public.motomax_pricing (
   courier_base_fee numeric(10,2) not null default 0 check (courier_base_fee >= 0),
   included_km numeric(8,2) not null default 0 check (included_km >= 0),
   business_included_km numeric(8,2) not null default 5 check (business_included_km >= 0),
-  business_extra_km_fee numeric(10,2) not null default 0 check (business_extra_km_fee >= 0),
+  business_extra_km_fee numeric(10,2) not null default 15 check (business_extra_km_fee >= 0),
   courier_extra_km_fee numeric(10,2) not null default 0 check (courier_extra_km_fee >= 0),
   updated_at timestamptz not null default now()
 );
