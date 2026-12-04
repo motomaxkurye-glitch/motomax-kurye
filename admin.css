@@ -369,3 +369,6 @@ body.admin-dispatch-fullscreen .admin-shell{width:calc(100vw - max(268px, calc((
  body.admin-sidebar-open .admin-sidebar{z-index:120!important}
  body.admin-sidebar-open .admin-hamburger{position:relative;z-index:130}
 }
+
+
+.business-location-picker{grid-column:1/-1;display:grid;gap:8px;color:#172b55}.business-location-picker>b{font-size:14px}.business-location-picker>small,#new-business-map-status{color:#64748b;font-size:12px}.business-location-picker #new-business-map{height:360px;min-height:280px;border:1px solid #d8dfeb;border-radius:12px;overflow:hidden;z-index:0}@media(max-width:600px){.business-location-picker #new-business-map{height:300px;min-height:260px}}
