@@ -36,8 +36,9 @@ begin
           where a.courier_id = p.id and a.status in ('assigned', 'picked_up')
         ),
         'last_seen', cp.updated_at,
-        'latitude', case when cp.is_online = true and cp.admin_blocked = false and cp.updated_at > now() - interval '2 minutes' then cp.latitude else null end,
-        'longitude', case when cp.is_online = true and cp.admin_blocked = false and cp.updated_at > now() - interval '2 minutes' then cp.longitude else null end
+        'on_break', exists (select 1 from public.courier_break_requests br where br.courier_id = p.id and br.status = 'approved' and br.expires_at > now()),
+        'latitude', case when cp.is_online = true and cp.admin_blocked = false and cp.updated_at > now() - interval '2 minutes' and not exists (select 1 from public.courier_break_requests br where br.courier_id = p.id and br.status = 'approved' and br.expires_at > now()) then cp.latitude else null end,
+        'longitude', case when cp.is_online = true and cp.admin_blocked = false and cp.updated_at > now() - interval '2 minutes' and not exists (select 1 from public.courier_break_requests br where br.courier_id = p.id and br.status = 'approved' and br.expires_at > now()) then cp.longitude else null end
       ) order by p.full_name)
       from public.profiles p
       left join public.courier_presence cp on cp.courier_id = p.id
