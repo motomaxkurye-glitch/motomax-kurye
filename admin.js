@@ -255,6 +255,23 @@ document.getElementById('courier-presence-list')?.addEventListener('click',e=>{
 });
 document.getElementById('retry-courier-presence')?.addEventListener('click',()=>loadPresence());
 
+document.getElementById('create-courier-form')?.addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const button=document.getElementById('create-courier-submit');
+ const name=document.getElementById('new-courier-name').value.trim();
+ const phone=document.getElementById('new-courier-phone').value.trim();
+ const password=document.getElementById('new-courier-password').value;
+ button.disabled=true;button.textContent='Oluşturuluyor…';
+ const {data,error}=await client.functions.invoke('admin-create-courier',{body:{full_name:name,phone,password}});
+ if(error){
+  let message=error.message||'Kurye hesabı oluşturulamadı.';
+  try{const payload=await error.context?.json();if(payload?.error)message=payload.error}catch{}
+  notify(message);button.disabled=false;button.textContent='Kurye hesabını oluştur';return;
+ }
+ form.reset();notify('Kurye hesabı oluşturuldu. Onay beklemeden giriş yapabilir.');
+ button.disabled=false;button.textContent='Kurye hesabını oluştur';await load();
+});
 document.getElementById('application-list').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;b.disabled=true;const {error}=await client.rpc('admin_review_application',{p_profile_id:b.dataset.id,p_decision:b.dataset.review});if(error){notify(error.message);b.disabled=false;return}notify('Başvuru kararı kaydedildi.');await load()});
 document.getElementById('assignment-list').addEventListener('click',async e=>{const b=e.target.closest('[data-assign]');if(!b)return;const select=document.getElementById('courier-'+b.dataset.assign);if(!select.value){notify('Önce kurye seçin.');return}b.disabled=true;const {error}=await client.rpc('admin_assign_courier',{p_order_id:b.dataset.assign,p_courier_id:select.value});if(error){notify(error.message);b.disabled=false;return}notify('Kurye siparişe atandı.');await load()});
 document.getElementById('overview-workspace')?.addEventListener('click',async e=>{const b=e.target.closest('[data-assign]');if(!b)return;const select=document.getElementById('courier-'+b.dataset.assign);if(!select?.value){notify('Önce kurye seçin.');return}b.disabled=true;const {error}=await client.rpc('admin_assign_courier',{p_order_id:b.dataset.assign,p_courier_id:select.value});if(error){notify(error.message);b.disabled=false;return}notify('Kurye siparişe atandı.');await load();await loadPresence()});
