@@ -32,3 +32,5 @@
 .chief-no-courier{margin:0 0 10px;padding:10px 12px;border:1px solid #fed7aa;border-radius:10px;background:#fff7ed;color:#9a3412;font-size:.88rem}
 .courier-chief-menu-item{border:1px solid #f59e0b!important;background:linear-gradient(100deg,#fff7ed,#fff)!important}
 .courier-chief-menu-item b,.courier-chief-menu-item .drawer-ref-icon{color:#9a3412!important}
+
+.courier-chief-menu-item[hidden]{display:none!important}
